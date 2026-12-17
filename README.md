@@ -1,18 +1,15 @@
-# Pawan Shree Collection — Storefront & Protected Admin (v8)
+# Pawan Shree Collection — Storefront & Protected Admin (v5)
 
-## Folder structure
-- `server.js`: Express server, APIs, order and product storage
-- `public/index.html`: Customer storefront (Free Home Delivery, hidden Cashfree/PS Courier, bottom Order Tracker)
-- `public/admin.html`: Token-protected admin panel (`/admin`) with direct gallery photo upload
-- `data.json`: Created automatically at runtime (orders and products). Not in git.
+## Separate URLs
+- **Customer Storefront:** `https://your-site.onrender.com/`
+- **Admin Panel (Password Locked):** `https://your-site.onrender.com/admin`
 
-## Setup
-1. Copy `.env.example` to `.env` (default `ADMIN_PASSWORD` is `Pawan@2026`; change it for production).
-2. `npm install`
-3. `npm start`
+## Default Admin Password
+- Default password: `Pawan@2026`
+- To change it, add `ADMIN_PASSWORD` in Render -> Environment Variables.
 
-On Render, set `ADMIN_PASSWORD`, `PUBLIC_URL`, `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, and `CASHFREE_ENV` in Environment Variables.
-
-## URLs
-- Storefront: `/`
-- Admin: `/admin`
+## Files Included
+- `public/index.html` — Customer storefront & order tracking (no admin link visible)
+- `public/admin.html` — Admin dashboard with Direct Gallery Photo Upload, Auto-Compress, and Password Lock
+- `server.js` — Express backend with `/admin` route & server-side password check
+- `package.json`, `.env.example`, `.gitignore`, `README.md`

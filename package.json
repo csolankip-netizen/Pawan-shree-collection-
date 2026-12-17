@@ -1,13 +1,10 @@
 {
   "name": "pawan-shree-collection",
-  "version": "8.0.0",
-  "description": "Pawan Shree Collection storefront and token-protected admin panel",
+  "version": "5.0.0",
+  "description": "Pawan Shree Collection Storefront & Password-Protected Admin Panel",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=18"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
