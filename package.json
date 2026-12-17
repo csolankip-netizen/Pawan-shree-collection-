@@ -1,16 +1,16 @@
 {
-  "name": "pawan-shree-collection",
+  "name": "pawan-shree-collection-v10",
   "version": "10.0.0",
-  "description": "Pawan Shree Collection storefront and admin panel with PS Courier API integration",
+  "description": "Pawan Shree Collection V10 Backend with Neon PostgreSQL, Cashfree Payment & PS Courier Auto-Booking",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
-  "engines": {
-    "node": ">=18"
-  },
   "dependencies": {
+    "axios": "^1.7.7",
+    "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.19.2"
+    "express": "^4.21.1",
+    "pg": "^8.13.1"
   }
 }
