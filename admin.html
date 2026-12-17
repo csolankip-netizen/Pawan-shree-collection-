@@ -12,7 +12,7 @@
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v11</h1>
+      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v11.1</h1>
       <div class="flex items-center gap-2">
         <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
         <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 px-3 py-1.5 rounded-lg">लॉग आउट</button>
@@ -91,7 +91,7 @@
       <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
         <div class="p-4 border-b space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक चालू है • COD समर्थित)</h3>
+            <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक • COD • 4x6 Photo Label)</h3>
             <div class="flex flex-wrap gap-2">
               <input id="order-search" type="text" placeholder="Order ID / नाम / नंबर खोजें..." class="border rounded-lg px-2.5 py-1 text-xs">
               <button type="button" id="export-csv-btn" class="text-xs bg-emerald-700 text-white px-3 py-1 rounded-full font-semibold">CSV डाउनलोड</button>
@@ -166,6 +166,103 @@
     let orders = [], customers = [], products = [], adminCat = 'all', orderStat = 'all';
 
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
+
+    // Open 4x6 Printable Parcel Label with Pawan Shree Collection Logo + Dress Photo
+    function openParcelLabel(orderId) {
+      const o = orders.find(x => x.orderId === orderId);
+      if (!o) return;
+      const prod = products.find(p => p.id === o.productId);
+      const dressImg = (prod && prod.img) ? prod.img : '';
+      const isCod = o.paymentStatus === 'COD' || o.paymentMethod === 'COD';
+      const payText = isCod ? ('COD • ₹' + o.amount) : ('PREPAID / PAID • ₹' + o.amount);
+      const payBg = isCod ? '#fef3c7' : '#d1fae5';
+      const payFg = isCod ? '#92400e' : '#065f46';
+
+      const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 80 80">
+        <rect width="80" height="80" rx="14" fill="#881337"/>
+        <rect x="6" y="6" width="68" height="68" rx="10" fill="none" stroke="#fde68a" stroke-width="2.5"/>
+        <text x="40" y="45" text-anchor="middle" fill="#fde68a" font-family="serif" font-size="30" font-weight="bold">PS</text>
+        <text x="40" y="62" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="9" letter-spacing="1">COLLECTION</text>
+      </svg>`;
+
+      const w = window.open('', '_blank', 'width=460,height=700');
+      if (!w) { alert('कृपया Pop-up allow करें ताकि Label खुल सके।'); return; }
+      w.document.write(`<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Label ${esc(o.orderId)} - Pawan Shree Collection</title>
+  <style>
+    @page { size: 4in 6in; margin: 0.15in; }
+    * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; }
+    body { margin: 0; padding: 10px; background: #f3f4f6; display: flex; flex-direction: column; align-items: center; }
+    .label { width: 3.7in; min-height: 5.5in; background: #fff; border: 2px solid #000; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .head { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+    .brand h2 { margin: 0; font-size: 16px; color: #881337; }
+    .brand p { margin: 2px 0 0; font-size: 10px; color: #333; }
+    .badge { text-align: center; font-weight: bold; font-size: 13px; padding: 6px; border: 1.5px solid #000; margin: 8px 0; background: ${payBg}; color: ${payFg}; }
+    .box { border: 1.5px solid #000; padding: 7px; margin-bottom: 8px; font-size: 11px; line-height: 1.35; }
+    .box-title { font-size: 9px; font-weight: bold; text-transform: uppercase; color: #555; margin-bottom: 3px; }
+    .item-row { display: flex; gap: 10px; align-items: center; }
+    .dress-img { width: 92px; height: 110px; object-fit: cover; border: 1.5px solid #000; border-radius: 4px; background: #fafafa; }
+    .no-print { margin-top: 10px; display: flex; gap: 8px; }
+    .btn { padding: 8px 16px; background: #881337; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none; }
+      .label { width: 100%; border: 2px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="label">
+    <div>
+      <div class="head">
+        <div>${logoSvg}</div>
+        <div class="brand">
+          <h2>Pawan Shree Collection</h2>
+          <p>पवन श्री कलेक्शन • Main Bazaar<br>Peepaliya Kalan, Pali (Raj.) 306307<br>Ph: 9001495411</p>
+        </div>
+      </div>
+
+      <div class="badge">${esc(payText)}</div>
+
+      <div class="box">
+        <div class="box-title">SHIP TO (ग्राहक का पता)</div>
+        <div style="font-size:13px; font-weight:bold;">${esc(o.customerName)}</div>
+        <div><strong>Mob:</strong> ${esc(o.customerPhone)}</div>
+        <div>${esc(o.address)}</div>
+        <div>${esc(o.city)}, ${esc(o.state)} - <strong>${esc(o.pincode)}</strong></div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">PRODUCT &amp; DRESS PHOTO</div>
+        <div class="item-row">
+          ${dressImg ? `<img class="dress-img" src="${esc(dressImg)}" alt="Dress Photo" />` : `<div class="dress-img" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#777;">No Photo</div>`}
+          <div style="flex:1;">
+            <div style="font-weight:bold; font-size:12px;">${esc(o.productName)}</div>
+            <div style="margin-top:4px;"><strong>Order ID:</strong> ${esc(o.orderId)}</div>
+            <div><strong>Weight:</strong> ${esc(o.weight || 1.0)} kg</div>
+            <div><strong>AWB:</strong> ${esc(o.awb || 'Not Booked')}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top:1.5px dashed #000; padding-top:6px; font-size:9.5px; text-align:center;">
+      <strong>Unboxing Video Mandatory for Exchange/Claim</strong><br>
+      Thank you for shopping with Pawan Shree Collection!
+    </div>
+  </div>
+
+  <div class="no-print">
+    <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    <button class="btn" style="background:#444;" onclick="window.close()">बंद करें</button>
+  </div>
+</body>
+</html>`);
+      w.document.close();
+    }
 
     function compressImage(file) {
       return new Promise((resolve, reject) => {
@@ -408,12 +505,20 @@
           '<td class="p-3 font-bold">₹' + esc(o.amount) + '</td>' +
           '<td class="p-3">' + payBadge + '</td>' +
           '<td class="p-3 text-xs">' + esc(o.awb || 'Pending') + '</td>' +
-          '<td class="p-3 text-xs">' + (locked ? '<span class="text-stone-400">Cancel Locked</span>' : (o.awb ? '<button data-cancel="' + esc(o.orderId) + '" class="bg-red-100 text-red-700 px-2 py-1 rounded">Cancel</button>' : '<button data-dispatch="' + esc(o.orderId) + '" class="bg-rose-800 text-white px-2 py-1 rounded">Dispatch</button>')) + '</td>' +
+          '<td class="p-3 text-xs"><div class="flex flex-col gap-1">' +
+            '<button type="button" data-label="' + esc(o.orderId) + '" class="bg-amber-500 hover:bg-amber-600 text-white px-2 py-1 rounded font-semibold">Label 🖨️</button>' +
+            (locked ? '<span class="text-stone-400 text-[10px] text-center">Cancel Locked</span>' : (o.awb ? '<button data-cancel="' + esc(o.orderId) + '" class="bg-red-100 text-red-700 px-2 py-1 rounded">Cancel</button>' : '<button data-dispatch="' + esc(o.orderId) + '" class="bg-rose-800 text-white px-2 py-1 rounded">Dispatch</button>')) +
+          '</div></td>' +
         '</tr>';
       }).join('') || '<tr><td colspan="7" class="p-4 text-center text-stone-500">कोई ऑर्डर नहीं मिला।</td></tr>';
     }
 
     document.getElementById('admin-orders-body').addEventListener('click', async e => {
+      const labelBtn = e.target.closest('[data-label]');
+      if (labelBtn) {
+        openParcelLabel(labelBtn.getAttribute('data-label'));
+        return;
+      }
       const copyBtn = e.target.closest('[data-copy]');
       if (copyBtn) {
         navigator.clipboard?.writeText(copyBtn.getAttribute('data-copy'));
