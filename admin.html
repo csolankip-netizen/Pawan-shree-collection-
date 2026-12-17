@@ -87,17 +87,17 @@
       <!-- PRODUCTS MANAGEMENT -->
       <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-          <h3 class="font-bold text-rose-950">प्रोडक्ट्स मैनेजमेंट</h3>
+          <h3 class="font-bold text-rose-950">प्रोडक्ट्स मैनेजमेंट (शिपिंग सहित रेट डालें)</h3>
           <button onclick="simulateIgPost()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">
             + Instagram पोस्ट सिंक करें
           </button>
         </div>
-        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5 text-sm">
+        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5 text-sm items-center">
           <input required id="new-p-name" placeholder="प्रोडक्ट का नाम" class="border rounded-lg px-3 py-2">
-          <input required id="new-p-price" type="number" placeholder="कीमत (₹)" class="border rounded-lg px-3 py-2">
+          <input required id="new-p-price" type="number" placeholder="कीमत ₹ (शिपिंग सहित)" class="border rounded-lg px-3 py-2">
           <input required id="new-p-weight" type="number" step="0.1" value="1.0" placeholder="वजन (kg)" class="border rounded-lg px-3 py-2">
-          <input id="new-p-img" type="url" placeholder="फोटो URL (Optional)" class="border rounded-lg px-3 py-2">
-          <button type="submit" class="bg-rose-800 hover:bg-rose-900 text-white rounded-lg px-4 py-2 font-semibold">जोड़ें</button>
+          <input id="new-p-img-file" type="file" accept="image/*" class="border rounded-lg px-2 py-1.5 text-xs bg-amber-50/50 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-rose-100 file:text-rose-900">
+          <button type="submit" id="add-p-btn" class="bg-rose-800 hover:bg-rose-900 text-white rounded-lg px-4 py-2 font-semibold">जोड़ें</button>
         </form>
         <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></div>
       </div>
@@ -105,7 +105,7 @@
       <!-- ORDERS MANAGEMENT -->
       <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-x-auto">
         <div class="p-4 border-b flex justify-between items-center">
-          <h3 class="font-bold text-rose-950">ऑर्डर एवं PS Courier डिस्पैच</h3>
+          <h3 class="font-bold text-rose-950">ऑर्डर एवं PS Courier डिस्पैच (बैकग्राउंड)</h3>
           <span class="text-xs bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">PS Courier (₹100/kg)</span>
         </div>
         <table class="w-full text-sm text-left">
@@ -164,6 +164,7 @@
   </div>
 
   <script>
+    const FALLBACK_IMG = 'https://placehold.co/100x100/9f1239/ffffff?text=PS';
     const DEFAULT_PRODUCTS = [
       { id: 'P101', name: 'रानी पिंक राजपूती पोशाक (Gota Patti)', price: 2499, weight: 1.0, img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80' },
       { id: 'P102', name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी', price: 1599, weight: 0.7, img: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=600&q=80' },
@@ -234,9 +235,12 @@
 
       const prodList = document.getElementById('admin-products-list');
       prodList.innerHTML = products.map(p => `
-        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
-          <span><strong>${p.name}</strong> — ₹${p.price} (${p.weight}kg)</span>
-          <button onclick="deleteProduct('${p.id}')" class="text-red-600 font-semibold text-xs">डिलीट</button>
+        <div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${p.img || FALLBACK_IMG}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" alt="${p.name}" class="w-10 h-10 rounded object-cover border border-amber-300 shrink-0">
+            <span class="truncate"><strong>${p.name}</strong> — ₹${p.price} (${p.weight}kg)</span>
+          </div>
+          <button onclick="deleteProduct('${p.id}')" class="text-red-600 font-semibold text-xs shrink-0">डिलीट</button>
         </div>
       `).join('');
 
@@ -261,19 +265,74 @@
         </tr>`).join('');
     }
 
-    function addProduct(e) {
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 600;
+            let width = img.width;
+            let height = img.height;
+            if (width > MAX_WIDTH) {
+              height = Math.round((height * MAX_WIDTH) / width);
+              width = MAX_WIDTH;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.7));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addProduct(e) {
       e.preventDefault();
+      const btn = document.getElementById('add-p-btn');
+      btn.disabled = true;
+      btn.textContent = 'सेव हो रहा...';
+
+      let imgData = 'https://placehold.co/600x700/9f1239/ffffff?text=Pawan+Shree';
+      const fileInput = document.getElementById('new-p-img-file');
+
+      if (fileInput.files && fileInput.files[0]) {
+        try {
+          imgData = await compressImage(fileInput.files[0]);
+        } catch (err) {
+          alert('फोटो पढ़ने में समस्या आई। कृपया दूसरी फोटो चुनें।');
+          btn.disabled = false;
+          btn.textContent = 'जोड़ें';
+          return;
+        }
+      }
+
       const id = 'P' + Math.floor(100 + Math.random() * 900);
       products.unshift({
         id,
         name: document.getElementById('new-p-name').value.trim(),
         price: Number(document.getElementById('new-p-price').value),
         weight: Number(document.getElementById('new-p-weight').value) || 1.0,
-        img: document.getElementById('new-p-img').value.trim() || 'https://placehold.co/600x700/9f1239/ffffff?text=Pawan+Shree'
+        img: imgData
       });
-      localStorage.setItem('ps_products', JSON.stringify(products));
-      renderAdmin();
-      e.target.reset();
+
+      try {
+        localStorage.setItem('ps_products', JSON.stringify(products));
+        renderAdmin();
+        e.target.reset();
+      } catch (err) {
+        products.shift();
+        alert('ब्राउज़र स्टोरेज फुल हो गया है! कृपया कुछ पुराने प्रोडक्ट्स डिलीट करें।');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'जोड़ें';
     }
 
     function deleteProduct(id) {
@@ -311,7 +370,7 @@
         }
       } catch (_) {}
       o.awb = awb;
-      o.courierStatus = 'Dispatched via PS Courier';
+      o.courierStatus = 'डिस्पैच हो गया (In Transit)';
       localStorage.setItem('ps_orders', JSON.stringify(orders));
       renderAdmin();
       showLabel(orderId);
