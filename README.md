@@ -1,20 +1,15 @@
-# Pawan Shree Collection — E-Commerce Storefront & Backend (v2)
+# Pawan Shree Collection — Storefront & Protected Admin (v4)
 
-Complete web application for **Pawan Shree Collection (पवन श्री कलेक्शन)**:
-- Storefront with Instagram Post Sync simulation
-- Admin Panel to add/delete products, view revenue, and manage orders
-- Cashfree Payment Gateway backend route (auto-fallback to Demo mode until keys are added)
-- PS Courier integration (₹100/kg weight-based shipping) & 4x6 thermal label print
-- Order tracking by Order ID or AWB
+## Separate URLs
+- **Customer Storefront:** `https://your-site.onrender.com/`
+- **Admin Panel (Password Locked):** `https://your-site.onrender.com/admin`
+
+## Default Admin Password
+- Default password: `Pawan@2026`
+- To change it, add `ADMIN_PASSWORD` in Render → Environment Variables.
 
 ## Files Included
-- `public/index.html` — Complete frontend storefront, order tracker & admin panel
-- `server.js` — Express server (works whether `index.html` is in `public/` or root)
-- `package.json` — Dependencies & start script
-- `.env.example` — Environment variables template
-- `.gitignore` — Git ignore rules
-- `README.md` — Setup guide
-
-## Render Web Service Settings
-- **Build Command:** `npm install`
-- **Start Command:** `npm start`
+- `public/index.html` — Customer storefront & order tracking (no admin link visible)
+- `public/admin.html` — Admin dashboard with Name, Mobile, Email & Password lock
+- `server.js` — Express backend with `/admin` route & server-side password check
+- `package.json`, `.env.example`, `.gitignore`, `README.md`

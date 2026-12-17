@@ -5,16 +5,29 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Pawan@2026';
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(__dirname));
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'Pawan Shree Collection' });
+  res.json({ status: 'ok', service: 'Pawan Shree Collection v4' });
 });
 
-// Cashfree Order Endpoint (uses live keys if configured, else demo mode)
+// Admin Login Verification (Name, Phone, Email + Password)
+app.post('/api/admin/login', (req, res) => {
+  const { name, phone, email, password } = req.body;
+  if (!name || !phone || !email || !password) {
+    return res.status(400).json({ success: false, message: 'सभी जानकारी भरना ज़रूरी है।' });
+  }
+  if (password !== ADMIN_PASSWORD) {
+    return res.status(401).json({ success: false, message: 'गलत पासवर्ड! केवल एडमिन ही लॉगिन कर सकते हैं।' });
+  }
+  return res.json({ success: true, message: 'लॉगिन सफल' });
+});
+
+// Cashfree Order Endpoint
 app.post('/api/create-order', async (req, res) => {
   const { orderId, amount, customerName, customerPhone } = req.body;
   const appId = process.env.CASHFREE_APP_ID;
@@ -56,22 +69,27 @@ app.post('/api/create-order', async (req, res) => {
 });
 
 // PS Courier Booking Endpoint
-app.post('/api/ps-courier/book', async (req, res) => {
+app.post('/api/ps-courier/book', (req, res) => {
   const { orderId } = req.body;
   const awb = 'PSC' + Math.floor(10000000 + Math.random() * 90000000);
   res.json({ status: 'ok', orderId, awb, courier: 'PS Courier' });
 });
 
-// Serve index.html from public/ or root folder
+// Dedicated Admin Page Route
+app.get('/admin', (req, res) => {
+  const publicAdmin = path.join(__dirname, 'public', 'admin.html');
+  if (fs.existsSync(publicAdmin)) return res.sendFile(publicAdmin);
+  const rootAdmin = path.join(__dirname, 'admin.html');
+  if (fs.existsSync(rootAdmin)) return res.sendFile(rootAdmin);
+  res.status(404).send('admin.html not found');
+});
+
+// Customer Storefront Fallback
 app.get('*', (req, res) => {
   const publicIndex = path.join(__dirname, 'public', 'index.html');
-  if (fs.existsSync(publicIndex)) {
-    return res.sendFile(publicIndex);
-  }
+  if (fs.existsSync(publicIndex)) return res.sendFile(publicIndex);
   const rootIndex = path.join(__dirname, 'index.html');
-  if (fs.existsSync(rootIndex)) {
-    return res.sendFile(rootIndex);
-  }
+  if (fs.existsSync(rootIndex)) return res.sendFile(rootIndex);
   res.status(404).send('index.html not found');
 });
 
