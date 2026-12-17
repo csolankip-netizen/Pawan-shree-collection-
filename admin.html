@@ -135,7 +135,6 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    // All admin API calls go through here, with the token attached
     async function api(path, opts = {}) {
       const res = await fetch(path, {
         ...opts,
@@ -236,7 +235,6 @@
         </tr>`).join('');
     }
 
-    // Event delegation for dynamic buttons
     document.getElementById('admin-products-list').addEventListener('click', async e => {
       const id = e.target.closest('[data-del]')?.dataset.del;
       if (!id || !confirm('यह प्रोडक्ट डिलीट करें?')) return;
