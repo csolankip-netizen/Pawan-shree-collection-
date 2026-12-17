@@ -52,16 +52,18 @@ const PS_SENDER = {
 const PIN_RE = /^[1-9]\d{5}$/;
 const PH_RE = /^[6-9]\d{9}$/;
 
-const KESARIYA_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="100%" stop-color="#78350f"/></linearGradient></defs>
-    <rect width="600" height="700" fill="url(#g)"/>
-    <rect x="28" y="28" width="544" height="644" rx="24" fill="none" stroke="#fde68a" stroke-width="3" opacity="0.7"/>
-    <text x="300" y="330" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="38" font-weight="bold">Pawan Shree</text>
-    <text x="300" y="378" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="24">Collection</text>
-    <text x="300" y="430" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="18" opacity="0.85">Kesariya Kurti Kanchli Set</text>
-  </svg>`
-);
+function makeSvg(bg1, bg2, label) {
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+      <rect width="600" height="700" fill="url(#g)"/>
+      <rect x="28" y="28" width="544" height="644" rx="24" fill="none" stroke="#fde68a" stroke-width="3" opacity="0.7"/>
+      <text x="300" y="330" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="38" font-weight="bold">Pawan Shree</text>
+      <text x="300" y="378" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="24">Collection</text>
+      <text x="300" y="430" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="18" opacity="0.9">${label}</text>
+    </svg>`
+  );
+}
 
 const DEFAULT_SETTINGS = {
   bannerText: 'FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी • COD उपलब्ध',
@@ -69,6 +71,61 @@ const DEFAULT_SETTINGS = {
 };
 
 const DEFAULT_PRODUCTS = [
+  {
+    id: 'P201',
+    name: 'मस्टर्ड येलो फ्लोरल एम्ब्रॉयडरी लहंगा सेट',
+    category: 'lehenga',
+    mrp: 3499,
+    price: 2499,
+    weight: 1.1,
+    inStock: true,
+    description: 'Colour: Mustard Yellow | रॉयल मस्टर्ड येलो कलर में हैवी फ्लोरल गोटा-जरी एम्ब्रॉयडरी लहंगा सेट, मैचिंग ब्लाउज और बॉर्डर वर्क ओढ़नी सहित। शादी, हल्दी और त्योहारों के लिए परफेक्ट।',
+    img: makeSvg('#ca8a04', '#713f12', 'Mustard Yellow Lehenga')
+  },
+  {
+    id: 'P202',
+    name: 'बॉटल ग्रीन जरी एवं फ्लोरल वर्क राजपूती पोशाक',
+    category: 'poshak',
+    mrp: 3199,
+    price: 2299,
+    weight: 1.0,
+    inStock: true,
+    description: 'Colour: Bottle Green | गहरे हरे (बॉटल ग्रीन) रंग में खूबसूरत फूल-पत्ती की कढ़ाई और सुनहरी बॉर्डर वर्क वाली राजपूती पोशाक व ओढ़नी।',
+    img: makeSvg('#15803d', '#052e16', 'Bottle Green Poshak')
+  },
+  {
+    id: 'P203',
+    name: 'पीकॉक टील फ्लोरल प्रिंट सूट (मल्टी-शेड ओढ़नी सहित)',
+    category: 'suit',
+    mrp: 1699,
+    price: 1199,
+    weight: 0.6,
+    inStock: true,
+    description: 'Colour: Peacock Teal Blue | पीकॉक टील कलर में आकर्षक फ्लोरल प्रिंट अनस्टिच्ड सूट और हल्की बुटी वर्क वाली मल्टी-शेड (पिंक-सी ग्रीन) ओढ़नी।',
+    img: makeSvg('#0f766e', '#134e4a', 'Peacock Teal Suit')
+  },
+  {
+    id: 'P204',
+    name: 'लैवेंडर मौव लहरिया जरी बॉर्डर साड़ी',
+    category: 'saree',
+    mrp: 2199,
+    price: 1499,
+    weight: 0.6,
+    inStock: true,
+    description: 'Colour: Lavender / Mauve Purple | खूबसूरत लैवेंडर मौव शेड में लहरिया पैटर्न, हल्की बुटी और चमकदार स्कैलप कटवर्क बॉर्डर वाली एलिगेंट साड़ी।',
+    img: makeSvg('#9333ea', '#581c87', 'Lavender Leheriya Saree')
+  },
+  {
+    id: 'P205',
+    name: 'ऑलिव मस्टर्ड फ्लोरल सूट (लैवेंडर वाइन ओढ़नी)',
+    category: 'suit',
+    mrp: 1899,
+    price: 1299,
+    weight: 0.7,
+    inStock: true,
+    description: 'Colour: Olive Mustard & Lavender Wine | ऑलिव मस्टर्ड फ्लोरल प्रिंट सूट बेस के साथ खूबसूरत डॉटेड और कटवर्क बॉर्डर वाली लैवेंडर-वाइन शेडेड ओढ़नी।',
+    img: makeSvg('#6b7280', '#4c1d95', 'Olive Mustard Suit')
+  },
   {
     id: 'P101',
     name: 'रानी पिंक राजपूती पोशाक (Gota Patti)',
@@ -79,28 +136,6 @@ const DEFAULT_PRODUCTS = [
     inStock: true,
     description: 'प्रीमियम फैब्रिक में हाथ से किया गया गोटा पट्टी वर्क। शादी एवं त्योहारों के लिए शानदार राजपूती पोशाक।',
     img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'P102',
-    name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी',
-    category: 'suit',
-    mrp: 1999,
-    price: 1599,
-    weight: 0.7,
-    inStock: true,
-    description: 'प्योर कॉटन और आरामदायक फिटिंग। डेली वियर व पूजा-पाठ के लिए बेस्ट।',
-    img: KESARIYA_SVG
-  },
-  {
-    id: 'P103',
-    name: 'गजरी रंग लहंगा सेट (Pure Cotton)',
-    category: 'lehenga',
-    mrp: 2299,
-    price: 1899,
-    weight: 0.9,
-    inStock: true,
-    description: 'गजरी शेड में हल्का और आकर्षक लहंगा सेट, ब्लाउज पीस और ओढ़नी सहित।',
-    img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80'
   }
 ];
 
@@ -492,7 +527,7 @@ app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
-    service: 'Pawan Shree Collection v11',
+    service: 'Pawan Shree Collection v11.4',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
     codEnabled: true,
@@ -514,25 +549,21 @@ app.get('/api/pincode/:pin', async (req, res) => {
   res.json(await lookupPincode(pin));
 });
 
-// ---------- Customer Mobile Number + Password Login ----------
+// ---------- Customer Auth ----------
 app.post('/api/customer/register', (req, res) => {
   const b = req.body || {};
   const phone = String(b.phone || '').replace(/\D/g, '').slice(-10);
   const password = String(b.password || '').trim();
   const name = String(b.name || '').trim().slice(0, 80);
-
   if (!PH_RE.test(phone)) return res.status(400).json({ success: false, message: 'सही 10 अंकों का मोबाइल नंबर डालें (6-9 से शुरू)।' });
   if (password.length < 4) return res.status(400).json({ success: false, message: 'पासवर्ड कम से कम 4 अक्षरों या अंकों का होना चाहिए।' });
-
   let c = db.customers.find(x => x.phone === phone);
   if (c && c.passwordHash) return res.status(409).json({ success: false, message: 'इस नंबर का अकाउंट पहले से बना है। कृपया लॉगिन करें।' });
-
   if (!c) c = upsertCustomer(phone, name);
   else if (name.length >= 2) c.name = name;
   c.passwordHash = hashPassword(password);
   c.lastLoginAt = new Date().toISOString();
   save();
-
   const token = crypto.randomBytes(32).toString('hex');
   customerSessions.set(token, { phone, exp: Date.now() + CUST_SESSION_MS });
   res.json({ success: true, token, customer: { phone: c.phone, name: c.name } });
@@ -542,16 +573,12 @@ app.post('/api/customer/login', (req, res) => {
   const b = req.body || {};
   const phone = String(b.phone || '').replace(/\D/g, '').slice(-10);
   const password = String(b.password || '').trim();
-
   if (!PH_RE.test(phone) || !password) return res.status(400).json({ success: false, message: 'सही मोबाइल नंबर और पासवर्ड डालें।' });
-
   const c = db.customers.find(x => x.phone === phone);
   if (!c || !c.passwordHash) return res.status(401).json({ success: false, message: 'इस नंबर का पासवर्ड सेट नहीं है। कृपया "नया अकाउंट बनाएँ" चुनें।' });
   if (!verifyPassword(password, c.passwordHash)) return res.status(401).json({ success: false, message: 'गलत पासवर्ड! कृपया सही पासवर्ड डालें।' });
-
   c.lastLoginAt = new Date().toISOString();
   save();
-
   const token = crypto.randomBytes(32).toString('hex');
   customerSessions.set(token, { phone, exp: Date.now() + CUST_SESSION_MS });
   res.json({ success: true, token, customer: { phone: c.phone, name: c.name } });
@@ -715,14 +742,13 @@ app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
   res.json({ success: true });
 });
 
-// ---------- Orders (Customer — Online Prepaid + Cash on Delivery) ----------
+// ---------- Orders ----------
 app.post('/api/orders', async (req, res) => {
   try {
     const b = req.body || {};
     const product = db.products.find(p => p.id === b.productId);
     if (!product) return res.status(400).json({ success: false, message: 'प्रोडक्ट नहीं मिला' });
     if (product.inStock === false) return res.status(400).json({ success: false, message: 'यह आइटम अभी स्टॉक में नहीं है (Out of Stock)।' });
-
     const name = String(b.customerName || '').trim().slice(0, 80);
     const phone = String(b.customerPhone || '').replace(/\D/g, '');
     const address = String(b.address || '').trim().slice(0, 250);
@@ -730,26 +756,22 @@ app.post('/api/orders', async (req, res) => {
     let state = String(b.state || '').trim().slice(0, 60);
     const pincode = String(b.pincode || '').replace(/\D/g, '');
     const paymentMethod = String(b.paymentMethod || 'ONLINE').trim().toUpperCase() === 'COD' ? 'COD' : 'ONLINE';
-
     if (name.length < 2) return res.status(400).json({ success: false, message: 'कृपया पूरा नाम भरें।' });
     if (!PH_RE.test(phone)) return res.status(400).json({ success: false, message: 'सही 10 अंकों का मोबाइल नंबर भरें।' });
     if (address.length < 8) return res.status(400).json({ success: false, message: 'कृपया पूरा पता लिखें।' });
     if (!PIN_RE.test(pincode)) return res.status(400).json({ success: false, message: 'सही 6 अंकों का पिनकोड भरें।' });
-
     if (city.length < 2 || state.length < 2) {
       const pinInfo = await lookupPincode(pincode);
       if (city.length < 2 && pinInfo.city) city = pinInfo.city;
       if (state.length < 2 && pinInfo.state) state = pinInfo.state;
     }
     if (city.length < 2 || state.length < 2) return res.status(400).json({ success: false, message: 'कृपया शहर और राज्य (State) दोनों भरें।' });
-
     upsertCustomer(phone, name);
     const orderId = 'ORD' + crypto.randomBytes(4).toString('hex').toUpperCase();
     const order = {
       orderId, productId: product.id, productName: product.name, amount: Math.round(product.price),
       weight: Number(product.weight) || 1.0, customerName: name, customerPhone: phone,
-      address, city, state, pincode,
-      paymentMethod,
+      address, city, state, pincode, paymentMethod,
       paymentStatus: paymentMethod === 'COD' ? 'COD' : 'PENDING',
       paymentSessionId: null,
       courierStatus: paymentMethod === 'COD' ? 'COD ऑर्डर कन्फर्म (डिस्पैच की तैयारी)' : 'पेमेंट बाकी है',
@@ -758,19 +780,16 @@ app.post('/api/orders', async (req, res) => {
       psStatusCode: '', riderName: '', riderPhone: '', timeline: [], courierError: '',
       syncedAt: null, createdAt: new Date().toISOString()
     };
-
     if (paymentMethod === 'COD') {
       db.orders.unshift(order);
       save();
       return res.json({ success: true, orderId, amount: order.amount, paymentMode: 'COD' });
     }
-
     const isLive = cashfreeReady();
     if (isLive) {
       const base = getBaseUrl(req);
       const r = await fetch(CF_BASE, {
-        method: 'POST',
-        headers: cfHeaders(),
+        method: 'POST', headers: cfHeaders(),
         body: JSON.stringify({
           order_id: orderId, order_amount: order.amount, order_currency: 'INR',
           customer_details: { customer_id: 'CUST_' + phone, customer_name: name, customer_email: STORE_CONTACT_EMAIL, customer_phone: phone },
@@ -780,16 +799,13 @@ app.post('/api/orders', async (req, res) => {
         signal: AbortSignal.timeout(15000)
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.payment_session_id) {
-        return res.status(502).json({ success: false, message: 'पेमेंट शुरू नहीं हो पाया, कृपया दोबारा कोशिश करें।' });
-      }
+      if (!r.ok || !d.payment_session_id) return res.status(502).json({ success: false, message: 'पेमेंट शुरू नहीं हो पाया, कृपया दोबारा कोशिश करें।' });
       order.paymentSessionId = d.payment_session_id;
     } else {
       order.paymentStatus = 'DEMO (unpaid)';
       order.courierStatus = 'डेमो ऑर्डर (कोई पेमेंट नहीं हुआ)';
       order.courierStatusRaw = 'DEMO (unpaid)';
     }
-
     db.orders.unshift(order);
     save();
     res.json({ success: true, orderId, amount: order.amount, paymentMode: isLive ? 'LIVE' : 'DEMO', cfMode: CF_ENV === 'PRODUCTION' ? 'production' : 'sandbox', paymentSessionId: order.paymentSessionId });
@@ -836,7 +852,6 @@ app.get('/api/orders/:id', async (req, res) => {
   });
 });
 
-// ---------- Orders (Admin) ----------
 app.get('/api/admin/orders', requireAdmin, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(db.orders);
@@ -862,22 +877,6 @@ app.post('/api/admin/orders/:id/sync', requireAdmin, async (req, res) => {
   if (!o) return res.status(404).json({ success: false, message: 'ऑर्डर नहीं मिला' });
   const ok = await syncOrderTracking(o, true);
   res.json({ success: ok, order: o, message: ok ? 'स्टेटस अपडेट हो गया।' : 'लाइव ट्रैकिंग अभी उपलब्ध नहीं है।' });
-});
-
-app.get('/api/admin/orders/:id/label', requireAdmin, async (req, res) => {
-  const q = String(req.params.id || '').trim().toUpperCase();
-  const o = db.orders.find(x => x.orderId.toUpperCase() === q);
-  if (!o || !o.awb) return res.status(404).json({ success: false, message: 'AWB उपलब्ध नहीं है।' });
-  if (o.bookedVia !== 'ps_courier' || !psCourierReady()) return res.status(400).json({ success: false, message: 'PDF लेबल केवल PS Courier API बुकिंग के लिए उपलब्ध है।' });
-  try {
-    const dl = req.query.dl === '1' ? '?dl=1' : '';
-    const r = await fetch(`${PS_COURIER_BASE}/api/ps-label/${encodeURIComponent(o.awb)}${dl}`, { headers: psHeaders(), signal: AbortSignal.timeout(20000) });
-    if (!r.ok) { const e = await r.json().catch(() => ({})); return res.status(r.status).json({ success: false, message: e.error || 'PDF लेबल डाउनलोड नहीं हो पाया।' }); }
-    const buf = Buffer.from(await r.arrayBuffer());
-    const safeName = o.awb.replace(/[^A-Za-z0-9_-]/g, '');
-    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `${dl ? 'attachment' : 'inline'}; filename="${safeName}-4x6-label.pdf"`, 'Cache-Control': 'no-store' });
-    return res.send(buf);
-  } catch (_) { return res.status(502).json({ success: false, message: 'लेबल सर्वर से कनेक्ट नहीं हो पाया।' }); }
 });
 
 app.post('/api/admin/orders/:id/cancel', requireAdmin, async (req, res) => {
@@ -910,12 +909,10 @@ app.post('/api/admin/orders/:id/cancel', requireAdmin, async (req, res) => {
   } catch (_) { res.status(502).json({ success: false, message: 'PS Courier से कनेक्ट नहीं हो पाया।' }); }
 });
 
-// ---------- Pages ----------
 app.get(['/admin', '/admin/', '/admin.html'], (req, res) => sendHtml(res, 'admin.html', 'admin.html not found.'));
 app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'API route not found' }));
 app.get('*', (req, res) => sendHtml(res, 'index.html', 'index.html not found.'));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v11 running on port ${PORT}`);
-  console.log(`Storage: ${DATABASE_URL ? 'Neon PostgreSQL' : 'data.json'} | Auth: PHONE_PASSWORD | COD: ON`);
+  console.log(`Pawan Shree Collection v11.4 running on port ${PORT}`);
 });
