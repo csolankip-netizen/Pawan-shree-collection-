@@ -1,7 +1,7 @@
 {
   "name": "pawan-shree-collection",
-  "version": "10.1.0",
-  "description": "Pawan Shree Collection storefront and admin panel with Neon PostgreSQL, Cashfree & PS Courier API integration",
+  "version": "10.3.0",
+  "description": "Pawan Shree Collection v10.3 with Customer Mobile Number + Password Login, Admin Panel, Neon PostgreSQL, Cashfree & PS Courier API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

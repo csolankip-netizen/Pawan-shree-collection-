@@ -14,38 +14,28 @@
 <body class="bg-amber-50/40 text-stone-800 min-h-screen flex flex-col">
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold royal-font tracking-wide">Pawan Shree Collection</h1>
         <p class="text-xs text-amber-200">पवन श्री कलेक्शन • Main Bazaar, पीपलिया कलां (306307)</p>
       </div>
-      <div class="flex items-center gap-2 text-sm">
-        <button type="button" data-tab="store" id="tab-store" class="px-3 py-1.5 rounded-lg bg-amber-400 text-rose-950 font-semibold">स्टोरफ्रंट</button>
-        <button type="button" data-tab="track" id="tab-track" class="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40">ट्रैक ऑर्डर</button>
+      <div class="flex items-center gap-1.5 text-xs sm:text-sm">
+        <button type="button" id="tab-store" class="px-3 py-1.5 rounded-lg bg-amber-400 text-rose-950 font-semibold">स्टोरफ्रंट</button>
+        <button type="button" id="tab-track" class="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40">ट्रैक ऑर्डर</button>
+        <button type="button" id="tab-account" class="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40">लॉगिन</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
-
     <section id="view-store">
       <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-2xl p-6 mb-6 border border-amber-200">
         <span class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी</span>
         <h2 class="text-2xl sm:text-3xl font-bold text-rose-950">रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन</h2>
         <p class="text-sm text-stone-700 mt-1">पूरे भारत में फ्री होम डिलीवरी एवं सुरक्षित ऑनलाइन पेमेंट।</p>
       </div>
-
       <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <p class="text-stone-500 text-sm col-span-full text-center py-8">कलेक्शन लोड हो रहा है...</p>
-      </div>
-
-      <div class="mt-8 bg-white rounded-2xl shadow-sm p-5 border border-amber-200 max-w-xl mx-auto">
-        <h3 class="text-lg font-bold text-rose-950 mb-2">ऑर्डर ट्रैक करें (Track Order)</h3>
-        <div class="flex gap-2 mb-3">
-          <input id="quick-track-input" type="text" placeholder="Order ID डालें" class="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
-          <button type="button" data-track="quick" class="bg-rose-800 hover:bg-rose-900 text-white px-4 py-2 rounded-lg text-sm font-semibold">ट्रैक करें</button>
-        </div>
-        <div id="quick-track-result" class="text-xs text-stone-500">पेमेंट के बाद कूरियर कहाँ पहुँचा, यहाँ चेक करें।</div>
       </div>
     </section>
 
@@ -53,13 +43,43 @@
       <div class="max-w-xl mx-auto bg-white rounded-2xl shadow p-6 border border-amber-200">
         <h2 class="text-xl font-bold text-rose-950 mb-3">ऑर्डर स्टेटस ट्रैक करें</h2>
         <div class="flex gap-2 mb-4">
-          <input id="track-input" type="text" placeholder="Order ID या ट्रैकिंग नंबर डालें" class="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
-          <button type="button" data-track="tab" class="bg-rose-800 hover:bg-rose-900 text-white px-4 py-2 rounded-lg text-sm font-semibold">ट्रैक करें</button>
+          <input id="track-input" type="text" placeholder="Order ID या ट्रैकिंग नंबर डालें" class="flex-1 border rounded-lg px-3 py-2 text-sm">
+          <button type="button" id="track-btn" class="bg-rose-800 hover:bg-rose-900 text-white px-4 py-2 rounded-lg text-sm font-semibold">ट्रैक करें</button>
         </div>
         <div id="track-result" class="text-sm text-stone-600">अपना Order ID डालकर कूरियर स्टेटस देखें।</div>
       </div>
     </section>
 
+    <section id="view-account" class="hidden">
+      <div class="max-w-xl mx-auto bg-white rounded-2xl shadow p-6 border border-amber-200">
+        <div id="cust-login-box">
+          <div class="flex gap-2 mb-4 border-b pb-3">
+            <button type="button" id="auth-mode-login" class="flex-1 py-2 rounded-lg bg-rose-800 text-white text-sm font-semibold">लॉगिन करें</button>
+            <button type="button" id="auth-mode-register" class="flex-1 py-2 rounded-lg bg-amber-100 text-rose-950 text-sm font-semibold">नया अकाउंट बनाएँ</button>
+          </div>
+          <h2 id="auth-title" class="text-lg font-bold text-rose-950 mb-1">मोबाइल नंबर और पासवर्ड से लॉगिन</h2>
+          <p class="text-xs text-stone-500 mb-4">अपने सभी ऑर्डर्स एक जगह देखने के लिए लॉगिन करें।</p>
+          <form id="cust-auth-form" class="space-y-3 text-sm">
+            <input id="auth-name" type="text" maxlength="80" placeholder="पूरा नाम" class="hidden w-full border rounded-lg px-3 py-2">
+            <input required id="auth-phone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="w-full border rounded-lg px-3 py-2">
+            <input required id="auth-password" type="password" minlength="4" placeholder="पासवर्ड (कम से कम 4 अक्षर/अंक)" class="w-full border rounded-lg px-3 py-2">
+            <button type="submit" id="auth-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold">लॉगिन करें</button>
+            <p id="auth-msg" class="hidden text-xs font-semibold text-rose-700 text-center"></p>
+          </form>
+        </div>
+
+        <div id="cust-profile-box" class="hidden space-y-4">
+          <div class="flex items-center justify-between border-b pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-rose-950">मेरे ऑर्डर्स (My Orders)</h2>
+              <p id="cust-phone-label" class="text-xs text-stone-500"></p>
+            </div>
+            <button type="button" id="cust-logout-btn" class="text-xs bg-rose-100 text-rose-900 px-3 py-1.5 rounded-lg font-semibold">लॉग आउट</button>
+          </div>
+          <div id="my-orders-list" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="bg-rose-950 text-amber-200/90 text-center py-4 text-xs mt-8">
@@ -75,290 +95,210 @@
       <p id="checkout-product-name" class="text-sm font-semibold text-stone-700 mb-1"></p>
       <p id="checkout-price-info" class="text-sm text-emerald-700 font-bold mb-4"></p>
       <form id="checkout-form" class="space-y-3 text-sm">
-        <input required name="customerName" placeholder="पूरा नाम" minlength="2" maxlength="80" class="w-full border rounded-lg px-3 py-2">
-        <input required name="customerPhone" type="tel" placeholder="मोबाइल नंबर (10 अंक)" pattern="[6-9][0-9]{9}" maxlength="10" class="w-full border rounded-lg px-3 py-2">
+        <input required id="cust-name" name="customerName" placeholder="पूरा नाम" minlength="2" maxlength="80" class="w-full border rounded-lg px-3 py-2">
+        <input required id="cust-phone" name="customerPhone" type="tel" placeholder="मोबाइल नंबर (10 अंक)" pattern="[6-9][0-9]{9}" maxlength="10" class="w-full border rounded-lg px-3 py-2">
         <textarea required name="address" placeholder="पूरा पता (मकान/गली/इलाका)" minlength="8" rows="2" maxlength="250" class="w-full border rounded-lg px-3 py-2"></textarea>
-        <input required id="cust-pincode" name="pincode" type="tel" placeholder="पिनकोड (6 अंक — शहर/राज्य अपने-आप भरेगा)" pattern="[1-9][0-9]{5}" maxlength="6" class="w-full border rounded-lg px-3 py-2">
+        <input required id="cust-pincode" name="pincode" type="tel" placeholder="पिनकोड (6 अंक)" pattern="[1-9][0-9]{5}" maxlength="6" class="w-full border rounded-lg px-3 py-2">
         <div class="grid grid-cols-2 gap-2">
-          <input required id="cust-city" name="city" placeholder="शहर" minlength="2" maxlength="60" class="w-full border rounded-lg px-3 py-2">
-          <input required id="cust-state" name="state" placeholder="राज्य (State)" minlength="2" maxlength="60" class="w-full border rounded-lg px-3 py-2">
+          <input required id="cust-city" name="city" placeholder="शहर" class="w-full border rounded-lg px-3 py-2">
+          <input required id="cust-state" name="state" placeholder="राज्य (State)" class="w-full border rounded-lg px-3 py-2">
         </div>
-        <p id="pin-status" class="hidden text-[11px] text-emerald-700"></p>
         <p id="checkout-msg" class="hidden text-xs font-semibold text-rose-700"></p>
-        <button type="submit" id="pay-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">
-          सुरक्षित पेमेंट करें (UPI / Card / NetBanking)
-        </button>
+        <button type="submit" id="pay-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">सुरक्षित पेमेंट करें (UPI / Card / NetBanking)</button>
       </form>
     </div>
   </div>
 
   <script>
     const PAY_BTN_TEXT = 'सुरक्षित पेमेंट करें (UPI / Card / NetBanking)';
-    const FALLBACK_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700">' +
-      '<rect width="600" height="700" fill="#881337"/>' +
-      '<rect x="28" y="28" width="544" height="644" rx="24" fill="none" stroke="#fde68a" stroke-width="3" opacity="0.6"/>' +
-      '<text x="300" y="340" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="38" font-weight="bold">Pawan Shree</text>' +
-      '<text x="300" y="390" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="24">Collection</text>' +
-      '</svg>'
-    );
-
-    let products = [];
-    let selectedProduct = null;
-    let cfSdkPromise = null;
+    let products = [], selectedProduct = null, cfSdkPromise = null;
+    let authMode = 'login';
+    let custToken = localStorage.getItem('ps_cust_token') || '';
+    let custPhone = localStorage.getItem('ps_cust_phone') || '';
+    let custName = localStorage.getItem('ps_cust_name') || '';
 
     function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, function (c) {
-        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
+    }
+    function updateAccountBtn() {
+      document.getElementById('tab-account').textContent = custToken ? 'मेरे ऑर्डर्स' : 'लॉगिन';
+    }
+    function showView(tab) {
+      ['store','track','account'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', tab !== t);
+        document.getElementById('tab-' + t).className = tab === t
+          ? 'px-3 py-1.5 rounded-lg bg-amber-400 text-rose-950 font-semibold'
+          : 'px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40';
       });
+      if (tab === 'account') renderAccount();
+    }
+    document.getElementById('tab-store').addEventListener('click', () => showView('store'));
+    document.getElementById('tab-track').addEventListener('click', () => showView('track'));
+    document.getElementById('tab-account').addEventListener('click', () => showView('account'));
+    document.getElementById('close-checkout').addEventListener('click', () => document.getElementById('checkout-modal').classList.add('hidden'));
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('auth-mode-login').className = isReg ? 'flex-1 py-2 rounded-lg bg-amber-100 text-rose-950 text-sm font-semibold' : 'flex-1 py-2 rounded-lg bg-rose-800 text-white text-sm font-semibold';
+      document.getElementById('auth-mode-register').className = isReg ? 'flex-1 py-2 rounded-lg bg-rose-800 text-white text-sm font-semibold' : 'flex-1 py-2 rounded-lg bg-amber-100 text-rose-950 text-sm font-semibold';
+      document.getElementById('auth-title').textContent = isReg ? 'नया अकाउंट बनाएँ' : 'मोबाइल नंबर और पासवर्ड से लॉगिन';
+      document.getElementById('auth-name').classList.toggle('hidden', !isReg);
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'अकाउंट बनाएँ & लॉगिन करें' : 'लॉगिन करें';
+      document.getElementById('auth-msg').classList.add('hidden');
+    }
+    document.getElementById('auth-mode-login').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('auth-mode-register').addEventListener('click', () => setAuthMode('register'));
+
+    document.getElementById('cust-auth-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const phone = document.getElementById('auth-phone').value.replace(/\D/g, '').slice(-10);
+      const password = document.getElementById('auth-password').value.trim();
+      const name = document.getElementById('auth-name').value.trim();
+      const msg = document.getElementById('auth-msg');
+      const btn = document.getElementById('auth-submit-btn');
+      msg.classList.add('hidden');
+      btn.disabled = true;
+      try {
+        const url = authMode === 'register' ? '/api/customer/register' : '/api/customer/login';
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, password, name }) });
+        const d = await r.json();
+        if (!r.ok || !d.success) throw new Error(d.message || 'लॉगिन में समस्या आई');
+        custToken = d.token; custPhone = d.customer.phone; custName = d.customer.name || '';
+        localStorage.setItem('ps_cust_token', custToken);
+        localStorage.setItem('ps_cust_phone', custPhone);
+        localStorage.setItem('ps_cust_name', custName);
+        e.target.reset();
+        updateAccountBtn();
+        renderAccount();
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('cust-logout-btn').addEventListener('click', async () => {
+      if (custToken) fetch('/api/customer/logout', { method: 'POST', headers: { 'x-customer-token': custToken } }).catch(() => {});
+      custToken = ''; custPhone = ''; custName = '';
+      localStorage.removeItem('ps_cust_token'); localStorage.removeItem('ps_cust_phone'); localStorage.removeItem('ps_cust_name');
+      updateAccountBtn(); renderAccount();
+    });
+
+    async function renderAccount() {
+      const loginBox = document.getElementById('cust-login-box');
+      const profBox = document.getElementById('cust-profile-box');
+      if (!custToken) { loginBox.classList.remove('hidden'); profBox.classList.add('hidden'); return; }
+      loginBox.classList.add('hidden'); profBox.classList.remove('hidden');
+      document.getElementById('cust-phone-label').textContent = (custName ? custName + ' • ' : '') + '+91 ' + custPhone;
+      const listEl = document.getElementById('my-orders-list');
+      listEl.innerHTML = '<p class="text-stone-500 text-xs">ऑर्डर्स लोड हो रहे हैं...</p>';
+      try {
+        const r = await fetch('/api/customer/orders', { headers: { 'x-customer-token': custToken } });
+        if (r.status === 401) { document.getElementById('cust-logout-btn').click(); return; }
+        const orders = await r.json();
+        if (!orders.length) { listEl.innerHTML = '<p class="text-stone-500 text-xs">अभी इस नंबर से कोई ऑर्डर नहीं है।</p>'; return; }
+        listEl.innerHTML = orders.map(o =>
+          '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">' +
+            '<div class="flex justify-between font-bold text-rose-950"><span>' + esc(o.orderId) + '</span><span>₹' + esc(o.amount) + '</span></div>' +
+            '<p class="text-xs">' + esc(o.productName) + '</p>' +
+            '<p class="text-xs text-emerald-700 font-semibold">' + esc(o.courierStatus) + '</p>' +
+            (o.awb ? '<p class="text-[11px] font-mono text-stone-600">Tracking: ' + esc(o.awb) + '</p>' : '') +
+          '</div>'
+        ).join('');
+      } catch (_) { listEl.innerHTML = '<p class="text-rose-700 text-xs">ऑर्डर्स लोड नहीं हो पाए।</p>'; }
     }
 
-    function formatPaymentStatus(st) {
-      if (st === 'PAID') return 'पेमेंट सफल';
-      if (st === 'PENDING') return 'पेमेंट बाकी है';
-      if (String(st || '').startsWith('DEMO')) return 'डेमो ऑर्डर (कोई पेमेंट नहीं हुआ)';
-      return String(st || '');
+    async function loadProducts() {
+      const grid = document.getElementById('products-grid');
+      try {
+        products = await fetch('/api/products').then(r => r.json());
+        grid.innerHTML = products.map(p =>
+          '<div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-200 flex flex-col">' +
+            '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" class="w-full h-64 object-cover bg-amber-50">' +
+            '<div class="p-4 flex-1 flex flex-col justify-between">' +
+              '<h3 class="font-bold text-rose-950">' + esc(p.name) + '</h3>' +
+              '<div class="mt-4">' +
+                '<div class="flex justify-between mb-3"><span class="text-lg font-bold text-emerald-700">₹' + esc(p.price) + '</span><span class="text-xs font-semibold text-emerald-700">फ्री होम डिलीवरी</span></div>' +
+                '<button type="button" data-buy="' + esc(p.id) + '" class="w-full bg-rose-800 hover:bg-rose-900 text-amber-50 py-2 rounded-xl font-semibold text-sm">अभी खरीदें (Buy Now)</button>' +
+              '</div></div></div>'
+        ).join('');
+      } catch (_) { grid.innerHTML = '<p class="text-rose-700 text-sm col-span-full text-center">लोड नहीं हो पाया।</p>'; }
     }
+
+    document.getElementById('products-grid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-buy]');
+      if (!btn) return;
+      selectedProduct = products.find(p => p.id === btn.getAttribute('data-buy'));
+      if (!selectedProduct) return;
+      document.getElementById('checkout-product-name').textContent = selectedProduct.name;
+      document.getElementById('checkout-price-info').textContent = 'कुल राशि: ₹' + selectedProduct.price + ' (फ्री होम डिलीवरी)';
+      if (custPhone) document.getElementById('cust-phone').value = custPhone;
+      if (custName) document.getElementById('cust-name').value = custName;
+      document.getElementById('checkout-msg').classList.add('hidden');
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('cust-pincode').addEventListener('input', async e => {
+      const pin = e.target.value.replace(/\D/g, '').slice(0, 6);
+      e.target.value = pin;
+      if (!/^[1-9]\d{5}$/.test(pin)) return;
+      try {
+        const d = await fetch('/api/pincode/' + pin).then(r => r.json());
+        if (d.city && d.state) { document.getElementById('cust-city').value = d.city; document.getElementById('cust-state').value = d.state; }
+      } catch (_) {}
+    });
 
     function loadPaymentSdk() {
       if (window.Cashfree) return Promise.resolve();
       if (cfSdkPromise) return cfSdkPromise;
-      cfSdkPromise = new Promise(function (resolve, reject) {
-        const s = document.createElement('script');
-        s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
-        s.async = true;
-        s.onload = resolve;
-        s.onerror = function () {
-          cfSdkPromise = null;
-          reject(new Error('पेमेंट सिस्टम लोड नहीं हो पाया'));
-        };
+      cfSdkPromise = new Promise((res, rej) => {
+        const s = document.createElement('script'); s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js'; s.async = true;
+        s.onload = res; s.onerror = () => { cfSdkPromise = null; rej(new Error('पेमेंट सिस्टम लोड नहीं हुआ')); };
         document.head.appendChild(s);
       });
       return cfSdkPromise;
     }
 
-    function showView(tab) {
-      document.getElementById('view-store').classList.toggle('hidden', tab !== 'store');
-      document.getElementById('view-track').classList.toggle('hidden', tab !== 'track');
-      document.getElementById('tab-store').className = tab === 'store'
-        ? 'px-3 py-1.5 rounded-lg bg-amber-400 text-rose-950 font-semibold'
-        : 'px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40';
-      document.getElementById('tab-track').className = tab === 'track'
-        ? 'px-3 py-1.5 rounded-lg bg-amber-400 text-rose-950 font-semibold'
-        : 'px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40';
-    }
-
-    document.getElementById('tab-store').addEventListener('click', function () { showView('store'); });
-    document.getElementById('tab-track').addEventListener('click', function () { showView('track'); });
-    document.getElementById('close-checkout').addEventListener('click', closeCheckout);
-
-    // Auto-fill city and state when 6-digit pincode is entered
-    document.getElementById('cust-pincode').addEventListener('input', async function (e) {
-      const pin = e.target.value.replace(/\D/g, '').slice(0, 6);
-      e.target.value = pin;
-      const st = document.getElementById('pin-status');
-      if (!/^[1-9]\d{5}$/.test(pin)) {
-        st.classList.add('hidden');
-        return;
-      }
-      try {
-        const r = await fetch('/api/pincode/' + encodeURIComponent(pin));
-        const d = await r.json();
-        if (d && d.city && d.state) {
-          document.getElementById('cust-city').value = d.city;
-          document.getElementById('cust-state').value = d.state;
-          st.textContent = d.city + ', ' + d.state + ' सेलेक्ट हो गया';
-          st.classList.remove('hidden');
-        }
-      } catch (_) {}
-    });
-
-    async function loadProducts() {
-      const grid = document.getElementById('products-grid');
-      try {
-        const res = await fetch('/api/products');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const list = await res.json();
-        products = Array.isArray(list) ? list : [];
-      } catch (_) {
-        grid.innerHTML = '<p class="text-rose-700 text-sm col-span-full text-center py-6">प्रोडक्ट लोड नहीं हो पाए। कृपया पेज रिफ्रेश करें।</p>';
-        return;
-      }
-
-      if (!products.length) {
-        grid.innerHTML = '<p class="text-stone-500 text-sm col-span-full text-center py-6">अभी कोई प्रोडक्ट उपलब्ध नहीं है।</p>';
-        return;
-      }
-
-      grid.innerHTML = products.map(function (p) {
-        const imgSrc = p.img ? esc(p.img) : FALLBACK_IMG;
-        return (
-          '<div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-200 flex flex-col">' +
-            '<div class="relative bg-amber-50">' +
-              '<img src="' + imgSrc + '" alt="' + esc(p.name) + '" loading="lazy" class="w-full h-64 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG">' +
-              '<span class="absolute top-2 left-2 bg-black/70 text-white text-[11px] px-2 py-0.5 rounded-full">Fixed Price</span>' +
-            '</div>' +
-            '<div class="p-4 flex-1 flex flex-col justify-between">' +
-              '<h3 class="font-bold text-rose-950">' + esc(p.name) + '</h3>' +
-              '<div class="mt-4">' +
-                '<div class="flex items-baseline justify-between mb-3">' +
-                  '<span class="text-lg font-bold text-emerald-700">₹' + esc(p.price) + '</span>' +
-                  '<span class="text-xs font-semibold text-emerald-700">फ्री होम डिलीवरी</span>' +
-                '</div>' +
-                '<button type="button" data-buy="' + esc(p.id) + '" class="w-full bg-rose-800 hover:bg-rose-900 text-amber-50 py-2 rounded-xl font-semibold text-sm transition">अभी खरीदें (Buy Now)</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>'
-        );
-      }).join('');
-    }
-
-    document.getElementById('products-grid').addEventListener('click', function (e) {
-      const btn = e.target.closest('[data-buy]');
-      if (btn) openCheckout(btn.getAttribute('data-buy'));
-    });
-
-    function openCheckout(productId) {
-      selectedProduct = products.find(function (p) { return p.id === productId; });
-      if (!selectedProduct) return;
-      document.getElementById('checkout-product-name').textContent = selectedProduct.name;
-      document.getElementById('checkout-price-info').textContent = 'कुल राशि: ₹' + selectedProduct.price + ' (फ्री होम डिलीवरी)';
-      document.getElementById('pin-status').classList.add('hidden');
-      setCheckoutMsg('');
-      document.getElementById('checkout-modal').classList.remove('hidden');
-    }
-
-    function closeCheckout() {
-      document.getElementById('checkout-modal').classList.add('hidden');
-    }
-
-    function setCheckoutMsg(text) {
-      const m = document.getElementById('checkout-msg');
-      m.textContent = text;
-      m.classList.toggle('hidden', !text);
-    }
-
-    document.getElementById('checkout-form').addEventListener('submit', async function (e) {
+    document.getElementById('checkout-form').addEventListener('submit', async e => {
       e.preventDefault();
       if (!selectedProduct) return;
-      const btn = document.getElementById('pay-submit-btn');
-      const fd = new FormData(e.target);
-      const body = Object.fromEntries(fd.entries());
-      body.productId = selectedProduct.id;
-
-      btn.disabled = true;
-      btn.textContent = 'प्रोसेस हो रहा है...';
-      setCheckoutMsg('');
-
-      let data;
+      const btn = document.getElementById('pay-submit-btn'), msg = document.getElementById('checkout-msg');
+      const body = Object.fromEntries(new FormData(e.target).entries()); body.productId = selectedProduct.id;
+      btn.disabled = true; btn.textContent = 'प्रोसेस हो रहा है...'; msg.classList.add('hidden');
       try {
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        data = await res.json();
-        if (!res.ok || !data.success) throw new Error(data.message || 'ऑर्डर नहीं बन पाया');
-      } catch (err) {
-        setCheckoutMsg(err.message);
-        btn.disabled = false;
-        btn.textContent = PAY_BTN_TEXT;
-        return;
-      }
-
-      if (data.paymentMode === 'LIVE' && data.paymentSessionId) {
-        try {
+        const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const d = await r.json();
+        if (!r.ok || !d.success) throw new Error(d.message || 'ऑर्डर नहीं बन पाया');
+        if (d.paymentMode === 'LIVE' && d.paymentSessionId) {
           await loadPaymentSdk();
-          const paymentApp = window.Cashfree({ mode: data.cfMode || 'sandbox' });
-          paymentApp.checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: '_self' });
-        } catch (_) {
-          setCheckoutMsg('पेमेंट पेज नहीं खुल पाया। कृपया दोबारा कोशिश करें।');
-          btn.disabled = false;
-          btn.textContent = PAY_BTN_TEXT;
+          window.Cashfree({ mode: d.cfMode || 'sandbox' }).checkout({ paymentSessionId: d.paymentSessionId, redirectTarget: '_self' });
+          return;
         }
-        return;
-      }
-
-      closeCheckout();
-      e.target.reset();
-      document.getElementById('pin-status').classList.add('hidden');
-      btn.disabled = false;
-      btn.textContent = PAY_BTN_TEXT;
-      alert('डेमो ऑर्डर बना: ' + data.orderId + '\nकोई पेमेंट नहीं हुआ है (टेस्ट मोड)।');
-      document.getElementById('quick-track-input').value = data.orderId;
-      trackOrder('quick');
+        document.getElementById('checkout-modal').classList.add('hidden'); e.target.reset();
+        alert('डेमो ऑर्डर बना: ' + d.orderId);
+        showView('track'); document.getElementById('track-input').value = d.orderId; trackOrder();
+      } catch (err) { msg.textContent = err.message; msg.classList.remove('hidden'); }
+      finally { btn.disabled = false; btn.textContent = PAY_BTN_TEXT; }
     });
 
-    async function trackOrder(mode) {
-      const inputId = mode === 'quick' ? 'quick-track-input' : 'track-input';
-      const resultId = mode === 'quick' ? 'quick-track-result' : 'track-result';
-      const q = document.getElementById(inputId).value.trim();
-      const res = document.getElementById(resultId);
-      if (!q) {
-        res.innerHTML = '<span class="text-rose-700 font-semibold">Order ID डालें।</span>';
-        return;
-      }
-      res.innerHTML = '<span class="text-stone-500">चेक हो रहा है...</span>';
+    async function trackOrder() {
+      const q = document.getElementById('track-input').value.trim();
+      const el = document.getElementById('track-result');
+      if (!q) return;
+      el.innerHTML = 'चेक हो रहा है...';
       try {
         const r = await fetch('/api/orders/' + encodeURIComponent(q));
         const o = await r.json();
-        if (!r.ok) {
-          res.innerHTML = '<span class="text-rose-700 font-semibold">कोई ऑर्डर नहीं मिला। कृपया सही Order ID डालें।</span>';
-          return;
-        }
-        const imgHtml = o.productImg
-          ? '<img src="' + esc(o.productImg) + '" alt="' + esc(o.productName) + '" class="w-14 h-16 rounded-lg object-cover border border-amber-300 shrink-0" onerror="this.style.display=\'none\'">'
-          : '';
-        const tlHtml = Array.isArray(o.timeline) && o.timeline.length
-          ? '<div class="mt-2 pt-2 border-t border-amber-200 space-y-1">' +
-              '<p class="text-xs font-bold text-rose-950">कूरियर अपडेट:</p>' +
-              o.timeline.slice(0, 5).map(function (ev) {
-                const when = ev.ts ? String(ev.ts).slice(0, 16).replace('T', ' ') : '';
-                return '<p class="text-[11px] text-stone-700">• ' + esc(ev.st || ev.rem || 'Update') +
-                  (ev.loc ? ' — ' + esc(ev.loc) : '') +
-                  (when ? ' <span class="text-stone-400">(' + esc(when) + ')</span>' : '') + '</p>';
-              }).join('') +
-            '</div>'
-          : '';
-        res.innerHTML =
-          '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-stone-800">' +
-            '<div class="flex items-start gap-3">' +
-              imgHtml +
-              '<div class="space-y-1 min-w-0">' +
-                '<p><strong>Order ID:</strong> ' + esc(o.orderId) + '</p>' +
-                '<p><strong>प्रोडक्ट:</strong> ' + esc(o.productName) + '</p>' +
-                '<p><strong>राशि:</strong> ₹' + esc(o.amount) + ' (फ्री होम डिलीवरी)</p>' +
-                '<p><strong>पेमेंट:</strong> ' + esc(formatPaymentStatus(o.paymentStatus)) + '</p>' +
-                '<p><strong>कूरियर स्टेटस:</strong> <span class="text-emerald-700 font-bold">' + esc(o.courierStatus) + '</span></p>' +
-                '<p><strong>ट्रैकिंग नंबर:</strong> ' + esc(o.awb || 'जल्द अपडेट होगा') + '</p>' +
-              '</div>' +
-            '</div>' +
-            tlHtml +
-          '</div>';
-      } catch (_) {
-        res.innerHTML = '<span class="text-rose-700 font-semibold">सर्वर से कनेक्ट नहीं हो पाया।</span>';
-      }
+        if (!r.ok) { el.innerHTML = '<span class="text-rose-700 font-semibold">कोई ऑर्डर नहीं मिला।</span>'; return; }
+        el.innerHTML = '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-1"><strong>' + esc(o.orderId) + '</strong><br>' + esc(o.productName) + ' • ₹' + esc(o.amount) + '<br><span class="text-emerald-700 font-bold">' + esc(o.courierStatus) + '</span><br>AWB: ' + esc(o.awb || 'जल्द अपडेट होगा') + '</div>';
+      } catch (_) { el.innerHTML = 'सर्वर से कनेक्ट नहीं हो पाया।'; }
     }
+    document.getElementById('track-btn').addEventListener('click', trackOrder);
 
-    document.addEventListener('click', function (e) {
-      const btn = e.target.closest('[data-track]');
-      if (btn) trackOrder(btn.getAttribute('data-track'));
-    });
-
-    async function handleReturn() {
-      const params = new URLSearchParams(location.search);
-      const oid = params.get('order_id');
-      if (!oid) return;
-      history.replaceState(null, '', '/');
-      document.getElementById('quick-track-input').value = oid;
-      try {
-        await fetch('/api/orders/' + encodeURIComponent(oid) + '/verify', { method: 'POST' });
-      } catch (_) {}
-      trackOrder('quick');
-    }
-
+    updateAccountBtn();
     loadProducts();
-    handleReturn();
   </script>
 </body>
 </html>

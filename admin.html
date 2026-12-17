@@ -6,523 +6,141 @@
   <title>Admin • Pawan Shree Collection</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Noto Sans Devanagari', sans-serif; }
-    @media print {
-      body * { visibility: hidden; }
-      #thermal-label, #thermal-label * { visibility: visible; }
-      #thermal-label { position: absolute; left: 0; top: 0; width: 4in; height: 6in; border: 2px solid #000; }
-    }
-  </style>
+  <style>body { font-family: 'Noto Sans Devanagari', sans-serif; }</style>
 </head>
 <body class="bg-amber-50/40 text-stone-800 min-h-screen flex flex-col">
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin</h1>
+      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v10.3</h1>
       <div class="flex items-center gap-2">
         <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
-        <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg border border-amber-300/40">लॉग आउट</button>
+        <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 px-3 py-1.5 rounded-lg">लॉग आउट</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto w-full px-4 py-8 flex-1">
-
-    <div id="login-box" class="max-w-md mx-auto bg-white rounded-2xl p-6 shadow-md border border-amber-200 mt-4">
-      <div class="text-center mb-5">
-        <span class="inline-block bg-rose-100 text-rose-900 text-xs font-bold px-3 py-1 rounded-full mb-2">🔒 Owner Only Access</span>
-        <h2 class="text-xl font-bold text-rose-950">एडमिन लॉगिन</h2>
-        <p class="text-xs text-stone-500 mt-1">अपना एडमिन पासवर्ड डालें</p>
-      </div>
-      <p id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs p-2.5 rounded-lg mb-4 text-center font-semibold"></p>
-      <form id="login-form" class="space-y-3.5 text-sm">
-        <input required id="admin-password" type="password" placeholder="एडमिन पासवर्ड" autocomplete="current-password" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500">
-        <button type="submit" id="login-btn" class="w-full bg-rose-800 hover:bg-rose-900 text-white py-2.5 rounded-xl font-bold shadow">लॉगिन करें</button>
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+    <div id="login-box" class="max-w-md mx-auto bg-white rounded-2xl p-6 shadow-md border border-amber-200 mt-6">
+      <h2 class="text-xl font-bold text-rose-950 text-center mb-4">एडमिन लॉगिन</h2>
+      <p id="login-error" class="hidden bg-red-50 text-red-700 text-xs p-2.5 rounded-lg mb-3 text-center font-semibold"></p>
+      <form id="login-form" class="space-y-3 text-sm">
+        <input required id="admin-password" type="password" placeholder="एडमिन पासवर्ड" class="w-full border rounded-lg px-3 py-2">
+        <button type="submit" class="w-full bg-rose-800 text-white py-2.5 rounded-xl font-bold">लॉगिन करें</button>
       </form>
     </div>
 
-    <div id="admin-box" class="hidden space-y-6">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm">
-          <p class="text-xs text-stone-500">कुल ऑर्डर</p>
-          <p id="stat-orders" class="text-2xl font-bold text-rose-900">0</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm">
-          <p class="text-xs text-stone-500">कन्फर्म पेमेंट (PAID)</p>
-          <p id="stat-revenue" class="text-2xl font-bold text-emerald-700">₹0</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm">
-          <p class="text-xs text-stone-500">डिस्पैच</p>
-          <p id="stat-dispatched" class="text-2xl font-bold text-amber-700">0</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm">
-          <p class="text-xs text-stone-500">PS Courier वॉलेट</p>
-          <p id="stat-wallet" class="text-xl font-bold text-stone-800">—</p>
-          <p id="stat-api-badge" class="text-[11px] text-stone-500 mt-0.5"></p>
-        </div>
+    <div id="admin-box" class="hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">कुल ऑर्डर</p><p id="stat-orders" class="text-2xl font-bold text-rose-900">0</p></div>
+        <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">कन्फर्म पेमेंट (PAID)</p><p id="stat-revenue" class="text-2xl font-bold text-emerald-700">₹0</p></div>
+        <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">ग्राहक (Users)</p><p id="stat-customers" class="text-2xl font-bold text-amber-700">0</p></div>
+        <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">PS Courier वॉलेट / DB</p><p id="stat-wallet" class="text-lg font-bold">—</p><p id="stat-api-badge" class="text-[11px] text-stone-500"></p></div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5">
-        <h3 class="font-bold text-rose-950 mb-4">प्रोडक्ट्स मैनेजमेंट (गैलरी से सीधी फोटो डालें)</h3>
-        <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-3 text-sm items-center">
-          <input required id="new-p-name" placeholder="प्रोडक्ट का नाम" maxlength="80" class="border rounded-lg px-3 py-2">
-          <input required id="new-p-price" type="number" min="1" placeholder="कीमत ₹ (शिपिंग सहित)" class="border rounded-lg px-3 py-2">
-          <input required id="new-p-weight" type="number" step="0.1" min="0.1" max="50" value="1.0" placeholder="वजन (kg)" class="border rounded-lg px-3 py-2">
-          <input id="new-p-img-file" type="file" accept="image/*" class="border rounded-lg px-2 py-1.5 text-xs bg-amber-50/50 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-rose-100 file:text-rose-900">
-          <button type="submit" id="add-p-btn" class="bg-rose-800 hover:bg-rose-900 text-white rounded-lg px-4 py-2 font-semibold">जोड़ें</button>
-        </form>
-        <div id="img-preview-wrap" class="hidden mb-4 flex items-center gap-3 bg-amber-50/60 border border-amber-200 rounded-xl p-2.5 text-xs">
-          <img id="img-preview" alt="Preview" class="w-16 h-16 rounded-lg object-cover border border-amber-300">
-          <span class="text-stone-600">चुनी हुई फोटो तैयार है (ऑटो-कंप्रेस होकर सेव होगी)।</span>
-        </div>
-        <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-x-auto">
-        <div class="p-4 border-b flex justify-between items-center gap-2">
-          <h3 class="font-bold text-rose-950">ऑर्डर एवं PS Courier डिस्पैच</h3>
-          <button type="button" id="refresh-btn" class="text-xs bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-semibold">रिफ्रेश</button>
+      <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
+        <div class="p-4 border-b flex flex-wrap justify-between items-center gap-2">
+          <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक चालू है)</h3>
+          <div class="flex gap-2">
+            <input id="order-search" type="text" placeholder="Order ID / नाम / नंबर खोजें..." class="border rounded-lg px-2.5 py-1 text-xs">
+            <button type="button" id="refresh-btn" class="text-xs bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-semibold">रिफ्रेश</button>
+          </div>
         </div>
         <table class="w-full text-sm text-left">
           <thead class="bg-amber-50 text-stone-700">
-            <tr>
-              <th class="p-3">Order ID</th>
-              <th class="p-3">ग्राहक</th>
-              <th class="p-3">प्रोडक्ट</th>
-              <th class="p-3">राशि</th>
-              <th class="p-3">पेमेंट</th>
-              <th class="p-3">कूरियर / AWB</th>
-              <th class="p-3">एक्शन</th>
-            </tr>
+            <tr><th class="p-3">Order ID</th><th class="p-3">ग्राहक</th><th class="p-3">प्रोडक्ट</th><th class="p-3">राशि</th><th class="p-3">पेमेंट</th><th class="p-3">कूरियर / AWB</th><th class="p-3">एक्शन</th></tr>
           </thead>
           <tbody id="admin-orders-body" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
+        <div class="p-4 border-b"><h3 class="font-bold text-rose-950">रजिस्टर्ड ग्राहक (मोबाइल + पासवर्ड / ऑर्डर से)</h3></div>
+        <table class="w-full text-sm text-left">
+          <thead class="bg-amber-50 text-stone-700">
+            <tr><th class="p-3">मोबाइल नंबर</th><th class="p-3">नाम</th><th class="p-3">अकाउंट</th><th class="p-3">कुल ऑर्डर</th><th class="p-3">PAID खर्च</th></tr>
+          </thead>
+          <tbody id="admin-customers-body" class="divide-y"></tbody>
         </table>
       </div>
     </div>
   </main>
 
-  <div id="label-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
-      <div id="thermal-label" class="border-2 border-black p-4 bg-white text-black text-xs space-y-2">
-        <div class="flex justify-between items-center border-b-2 border-black pb-2">
-          <div>
-            <p class="font-bold text-base">PS COURIER</p>
-            <p>pscourier.in</p>
-          </div>
-          <span class="bg-black text-white px-2 py-0.5 font-bold">PREPAID</span>
-        </div>
-        <div class="border-b border-black pb-2">
-          <p class="font-bold">TO:</p>
-          <p id="lbl-name" class="font-bold text-sm"></p>
-          <p id="lbl-addr"></p>
-          <p id="lbl-phone" class="font-semibold"></p>
-        </div>
-        <div class="border-b border-black pb-2">
-          <p><span class="font-bold">AWB:</span> <span id="lbl-awb" class="font-mono"></span></p>
-          <p><span class="font-bold">Order ID:</span> <span id="lbl-oid"></span></p>
-          <p><span class="font-bold">Item:</span> <span id="lbl-item"></span></p>
-          <p><span class="font-bold">Weight:</span> <span id="lbl-weight"></span> kg</p>
-        </div>
-        <div>
-          <p class="font-bold">FROM:</p>
-          <p>Pawan Shree Collection (पवन श्री कलेक्शन)</p>
-          <p>Main Bazaar, Peepaliya Kalan, Pali (306307)</p>
-          <p>Ph: 9001495411</p>
-        </div>
-      </div>
-      <div class="flex gap-2 mt-4">
-        <button type="button" id="print-btn" class="flex-1 bg-rose-800 text-white py-2 rounded-lg text-sm font-semibold">Print Label</button>
-        <button type="button" id="close-label" class="flex-1 border py-2 rounded-lg text-sm">बंद करें</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const FALLBACK_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">' +
-      '<rect width="100" height="100" fill="#881337"/>' +
-      '<text x="50" y="56" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="28" font-weight="bold">PS</text>' +
-      '</svg>'
-    );
-
     let token = sessionStorage.getItem('ps_admin_token') || '';
-    let products = [];
-    let orders = [];
-    let statusInfo = { paymentMode: 'DEMO', psCourierReady: false, walletBalance: null, walletError: '' };
+    let orders = [], customers = [];
 
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, function (c) {
-        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-      });
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
+
+    async function api(url, opts = {}) {
+      const r = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) } });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401 && url !== '/api/admin/login') { logout(); throw new Error('सेशन खत्म हो गया'); }
+      if (!r.ok) throw new Error(d.message || 'एरर आया');
+      return d;
     }
-
-    async function api(url, opts) {
-      const options = opts || {};
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
-          ...(options.headers || {})
-        }
-      });
-      const data = await res.json().catch(function () { return {}; });
-      if (res.status === 401 && url !== '/api/admin/login') {
-        logout();
-        throw new Error('सेशन खत्म हो गया, दोबारा लॉगिन करें');
-      }
-      if (!res.ok) throw new Error(data.message || 'कुछ गलत हो गया');
-      return data;
-    }
-
-    function showLogin() {
-      document.getElementById('login-box').classList.remove('hidden');
-      document.getElementById('admin-box').classList.add('hidden');
-      document.getElementById('logout-btn').classList.add('hidden');
-    }
-
     function showDashboard() {
       document.getElementById('login-box').classList.add('hidden');
       document.getElementById('admin-box').classList.remove('hidden');
       document.getElementById('logout-btn').classList.remove('hidden');
       refresh();
     }
+    function logout() { token = ''; sessionStorage.removeItem('ps_admin_token'); location.reload(); }
 
-    document.getElementById('login-form').addEventListener('submit', async function (e) {
+    document.getElementById('login-form').addEventListener('submit', async e => {
       e.preventDefault();
-      const err = document.getElementById('login-error');
-      const btn = document.getElementById('login-btn');
-      err.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'लॉगिन हो रहा है...';
       try {
-        const data = await api('/api/admin/login', {
-          method: 'POST',
-          body: JSON.stringify({ password: document.getElementById('admin-password').value })
-        });
-        token = data.token;
-        sessionStorage.setItem('ps_admin_token', token);
-        e.target.reset();
-        showDashboard();
-      } catch (ex) {
-        err.textContent = ex.message;
-        err.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'लॉगिन करें';
-      }
+        const d = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('admin-password').value }) });
+        token = d.token; sessionStorage.setItem('ps_admin_token', token); showDashboard();
+      } catch (err) { const el = document.getElementById('login-error'); el.textContent = err.message; el.classList.remove('hidden'); }
     });
-
-    function logout() {
-      if (token) {
-        fetch('/api/admin/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }).catch(function () {});
-      }
-      token = '';
-      sessionStorage.removeItem('ps_admin_token');
-      showLogin();
-    }
-
     document.getElementById('logout-btn').addEventListener('click', logout);
     document.getElementById('refresh-btn').addEventListener('click', refresh);
+    document.getElementById('order-search').addEventListener('input', renderOrders);
 
     async function refresh() {
       try {
-        const results = await Promise.all([
-          fetch('/api/products').then(function (r) { return r.json(); }),
-          api('/api/admin/orders'),
-          api('/api/admin/status').catch(function () { return statusInfo; })
-        ]);
-        products = Array.isArray(results[0]) ? results[0] : [];
-        orders = Array.isArray(results[1]) ? results[1] : [];
-        statusInfo = results[2] || statusInfo;
-        renderAdmin();
-      } catch (ex) {
-        alert(ex.message);
-      }
+        const [o, c, s] = await Promise.all([api('/api/admin/orders'), api('/api/admin/customers'), api('/api/admin/status')]);
+        orders = o; customers = c;
+        document.getElementById('stat-orders').textContent = orders.length;
+        document.getElementById('stat-revenue').textContent = '₹' + orders.filter(x => x.paymentStatus === 'PAID').reduce((a, b) => a + b.amount, 0);
+        document.getElementById('stat-customers').textContent = customers.length;
+        document.getElementById('stat-wallet').textContent = typeof s.walletBalance === 'number' ? '₹' + s.walletBalance : '—';
+        document.getElementById('stat-api-badge').textContent = 'DB: ' + s.database + ' • Pay: ' + s.paymentMode + ' • Auth: Phone+Pass';
+        renderOrders();
+        document.getElementById('admin-customers-body').innerHTML = customers.map(x =>
+          '<tr><td class="p-3 font-mono">' + esc(x.phone) + '</td><td class="p-3">' + esc(x.name || '-') + '</td><td class="p-3 text-xs">' + (x.hasPassword ? 'Password Set ✓' : 'Guest') + '</td><td class="p-3">' + esc(x.ordersCount) + '</td><td class="p-3 font-bold text-emerald-700">₹' + esc(x.totalSpent) + '</td></tr>'
+        ).join('') || '<tr><td colspan="5" class="p-4 text-center text-stone-500">अभी कोई ग्राहक नहीं है।</td></tr>';
+      } catch (err) { alert(err.message); }
     }
 
-    function renderAdmin() {
-      document.getElementById('stat-orders').textContent = orders.length;
-      const paid = orders.filter(function (o) { return o.paymentStatus === 'PAID'; });
-      document.getElementById('stat-revenue').textContent = '₹' + paid.reduce(function (s, o) { return s + o.amount; }, 0);
-      document.getElementById('stat-dispatched').textContent = orders.filter(function (o) { return o.awb; }).length;
-
-      const walletEl = document.getElementById('stat-wallet');
-      const badgeEl = document.getElementById('stat-api-badge');
-      if (!statusInfo.psCourierReady) {
-        walletEl.textContent = 'API Key नहीं जुड़ी';
-        walletEl.className = 'text-sm font-bold text-rose-700';
-        badgeEl.textContent = 'Render में PS_COURIER_API_KEY सेट करें';
-      } else if (typeof statusInfo.walletBalance === 'number') {
-        walletEl.textContent = '₹' + statusInfo.walletBalance;
-        walletEl.className = statusInfo.walletBalance < 0
-          ? 'text-2xl font-bold text-rose-700'
-          : 'text-2xl font-bold text-emerald-700';
-        badgeEl.textContent = 'API Live • ' + (statusInfo.psCourierAutoBook ? 'Auto-book ON' : 'Manual') + ' • Pay: ' + statusInfo.paymentMode;
-      } else {
-        walletEl.textContent = 'चेक नहीं हुआ';
-        walletEl.className = 'text-sm font-bold text-amber-700';
-        badgeEl.textContent = statusInfo.walletError || 'PS Courier से संपर्क नहीं हो पाया';
-      }
-
-      document.getElementById('admin-products-list').innerHTML = products.map(function (p) {
-        const imgSrc = p.img ? esc(p.img) : FALLBACK_IMG;
-        return (
-          '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">' +
-            '<div class="flex items-center gap-2.5 min-w-0">' +
-              '<img src="' + imgSrc + '" class="w-10 h-10 rounded object-cover border border-amber-300 shrink-0" onerror="this.onerror=null;this.src=FALLBACK_IMG">' +
-              '<span class="truncate"><strong>' + esc(p.name) + '</strong> — ₹' + esc(p.price) + ' (' + esc(p.weight) + 'kg)</span>' +
-            '</div>' +
-            '<button type="button" data-del="' + esc(p.id) + '" class="text-red-600 font-semibold text-xs shrink-0">डिलीट</button>' +
-          '</div>'
-        );
-      }).join('') || '<p class="text-stone-500 text-sm">कोई प्रोडक्ट नहीं।</p>';
-
-      const body = document.getElementById('admin-orders-body');
-      if (!orders.length) {
-        body.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-stone-500">अभी कोई ऑर्डर नहीं आया है।</td></tr>';
-        return;
-      }
-      body.innerHTML = orders.map(function (o) {
-        const loc = [o.city, o.state].filter(Boolean).join(', ');
-        let courierHtml = '';
-        if (o.awb) {
-          courierHtml =
-            '<span class="font-mono text-xs font-bold">' + esc(o.awb) + '</span>' +
-            (o.courierPartner ? '<br><span class="text-[11px] text-stone-600">' + esc(o.courierPartner) + (o.psFee ? ' · ₹' + esc(o.psFee) : '') + '</span>' : '') +
-            '<br><span class="text-[11px] text-emerald-700">' + esc(o.courierStatusRaw || o.courierStatus || '') + '</span>' +
-            (o.riderName || o.riderPhone ? '<br><span class="text-[10px] text-stone-500">Rider: ' + esc(o.riderName) + ' ' + esc(o.riderPhone) + '</span>' : '');
-        } else {
-          courierHtml = '<span class="text-xs text-amber-700">Pending</span>' +
-            (o.courierError ? '<br><span class="text-[11px] text-rose-700 font-semibold">' + esc(o.courierError) + '</span>' : '');
-        }
-
-        let actionHtml = '';
-        if (o.awb) {
-          const isReal = o.bookedVia === 'ps_courier';
-          const isCancelled = /^cancel/i.test(o.psStatusCode || '');
-          actionHtml =
-            '<div class="flex flex-wrap gap-1.5">' +
-              (isReal
-                ? '<button type="button" data-pdf="' + esc(o.orderId) + '" class="bg-rose-800 text-white px-2.5 py-1 rounded text-xs">4x6 PDF</button>' +
-                  '<button type="button" data-sync="' + esc(o.orderId) + '" class="bg-amber-600 text-white px-2 py-1 rounded text-xs">Sync</button>'
-                : '') +
-              '<button type="button" data-label="' + esc(o.orderId) + '" class="bg-stone-700 text-white px-2 py-1 rounded text-xs">Label</button>' +
-              (isReal && !isCancelled
-                ? '<button type="button" data-cancel="' + esc(o.orderId) + '" class="bg-red-100 text-red-700 border border-red-200 px-2 py-1 rounded text-xs">Cancel</button>'
-                : '') +
-            '</div>';
-        } else {
-          actionHtml = '<button type="button" data-dispatch="' + esc(o.orderId) + '" class="bg-rose-800 text-white px-2.5 py-1.5 rounded text-xs font-semibold">Book PS Courier</button>';
-        }
-
-        return (
-          '<tr class="hover:bg-amber-50/40 align-top">' +
-            '<td class="p-3 font-mono font-semibold text-xs">' + esc(o.orderId) + '</td>' +
-            '<td class="p-3">' + esc(o.customerName) + '<br><span class="text-xs text-stone-500">' + esc(o.customerPhone) + '</span><br><span class="text-[11px] text-stone-500">' + esc(loc) + ' - ' + esc(o.pincode) + '</span></td>' +
-            '<td class="p-3">' + esc(o.productName) + '<br><span class="text-[11px] text-stone-500">' + esc(o.weight) + ' kg</span></td>' +
-            '<td class="p-3 font-bold">₹' + esc(o.amount) + '</td>' +
-            '<td class="p-3"><span class="bg-slate-100 text-slate-800 px-2 py-0.5 rounded-full text-xs">' + esc(o.paymentStatus) + '</span></td>' +
-            '<td class="p-3">' + courierHtml + '</td>' +
-            '<td class="p-3">' + actionHtml + '</td>' +
-          '</tr>'
-        );
-      }).join('');
+    function renderOrders() {
+      const q = document.getElementById('order-search').value.trim().toLowerCase();
+      const filtered = q ? orders.filter(o => (o.orderId + ' ' + o.customerName + ' ' + o.customerPhone + ' ' + (o.awb || '')).toLowerCase().includes(q)) : orders;
+      document.getElementById('admin-orders-body').innerHTML = filtered.map(o => {
+        const locked = o.paymentStatus === 'PAID';
+        return '<tr>' +
+          '<td class="p-3 font-mono text-xs font-bold">' + esc(o.orderId) + '</td>' +
+          '<td class="p-3">' + esc(o.customerName) + '<br><span class="text-xs text-stone-500">' + esc(o.customerPhone) + '</span></td>' +
+          '<td class="p-3">' + esc(o.productName) + '</td>' +
+          '<td class="p-3 font-bold">₹' + esc(o.amount) + '</td>' +
+          '<td class="p-3">' + (locked ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-semibold">PAID 🔒</span>' : '<span class="bg-slate-100 px-2 py-0.5 rounded-full text-xs">' + esc(o.paymentStatus) + '</span>') + '</td>' +
+          '<td class="p-3 text-xs">' + esc(o.awb || 'Pending') + '</td>' +
+          '<td class="p-3 text-xs">' + (locked ? '<span class="text-stone-400">Cancel Locked</span>' : (o.awb ? '<button data-cancel="' + esc(o.orderId) + '" class="bg-red-100 text-red-700 px-2 py-1 rounded">Cancel</button>' : '<button data-dispatch="' + esc(o.orderId) + '" class="bg-rose-800 text-white px-2 py-1 rounded">Dispatch</button>')) + '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-stone-500">कोई ऑर्डर नहीं मिला।</td></tr>';
     }
 
-    document.getElementById('admin-products-list').addEventListener('click', async function (e) {
-      const btn = e.target.closest('[data-del]');
-      if (!btn) return;
-      const id = btn.getAttribute('data-del');
-      if (!confirm('यह प्रोडक्ट डिलीट करें?')) return;
+    document.getElementById('admin-orders-body').addEventListener('click', async e => {
+      const disp = e.target.closest('[data-dispatch]');
+      const canc = e.target.closest('[data-cancel]');
       try {
-        await api('/api/admin/products/' + encodeURIComponent(id), { method: 'DELETE' });
-        refresh();
-      } catch (ex) {
-        alert(ex.message);
-      }
+        if (disp) { await api('/api/admin/orders/' + disp.getAttribute('data-dispatch') + '/dispatch', { method: 'POST' }); refresh(); }
+        if (canc && confirm('ऑर्डर कैंसिल करें?')) { await api('/api/admin/orders/' + canc.getAttribute('data-cancel') + '/cancel', { method: 'POST' }); refresh(); }
+      } catch (err) { alert(err.message); }
     });
 
-    async function downloadPdfLabel(orderId) {
-      try {
-        const res = await fetch('/api/admin/orders/' + encodeURIComponent(orderId) + '/label?dl=1', {
-          headers: { Authorization: 'Bearer ' + token }
-        });
-        if (!res.ok) {
-          const j = await res.json().catch(function () { return {}; });
-          throw new Error(j.message || 'PDF लेबल डाउनलोड नहीं हो पाया');
-        }
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = orderId + '-4x6-label.pdf';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-      } catch (ex) {
-        alert(ex.message);
-      }
-    }
-
-    document.getElementById('admin-orders-body').addEventListener('click', async function (e) {
-      const lblBtn = e.target.closest('[data-label]');
-      const pdfBtn = e.target.closest('[data-pdf]');
-      const syncBtn = e.target.closest('[data-sync]');
-      const cancelBtn = e.target.closest('[data-cancel]');
-      const dispBtn = e.target.closest('[data-dispatch]');
-
-      if (lblBtn) {
-        showLabel(lblBtn.getAttribute('data-label'));
-        return;
-      }
-      if (pdfBtn) {
-        downloadPdfLabel(pdfBtn.getAttribute('data-pdf'));
-        return;
-      }
-      if (syncBtn) {
-        const id = syncBtn.getAttribute('data-sync');
-        syncBtn.disabled = true;
-        syncBtn.textContent = '...';
-        try {
-          const data = await api('/api/admin/orders/' + encodeURIComponent(id) + '/sync', { method: 'POST' });
-          alert(data.message);
-          await refresh();
-        } catch (ex) {
-          alert(ex.message);
-          syncBtn.disabled = false;
-          syncBtn.textContent = 'Sync';
-        }
-        return;
-      }
-      if (cancelBtn) {
-        const id = cancelBtn.getAttribute('data-cancel');
-        if (!confirm('क्या आप इस ऑर्डर को PS Courier से कैंसिल करना चाहते हैं?')) return;
-        try {
-          const data = await api('/api/admin/orders/' + encodeURIComponent(id) + '/cancel', { method: 'POST' });
-          alert(data.message);
-          await refresh();
-        } catch (ex) {
-          alert(ex.message);
-        }
-        return;
-      }
-      if (dispBtn) {
-        const id = dispBtn.getAttribute('data-dispatch');
-        const o = orders.find(function (x) { return x.orderId === id; });
-        if (o && o.paymentStatus !== 'PAID') {
-          if (!confirm('यह ऑर्डर DEMO (unpaid) है। क्या आप सच में PS Courier वॉलेट से असली पार्सल बुक करना चाहते हैं?')) return;
-        }
-        dispBtn.disabled = true;
-        dispBtn.textContent = 'बुक हो रहा है...';
-        try {
-          const data = await api('/api/admin/orders/' + encodeURIComponent(id) + '/dispatch', { method: 'POST' });
-          alert('PS Courier में बुक हो गया!\nAWB: ' + data.order.awb + (typeof data.balance === 'number' ? '\nबाकी वॉलेट बैलेंस: ₹' + data.balance : ''));
-          await refresh();
-        } catch (ex) {
-          alert(ex.message);
-          await refresh();
-        }
-      }
-    });
-
-    function compressImage(file) {
-      return new Promise(function (resolve, reject) {
-        if (!file.type || !file.type.startsWith('image/')) {
-          return reject(new Error('कृपया केवल फोटो फाइल (JPG/PNG/WebP) चुनें।'));
-        }
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            const MAX = 700;
-            const scale = img.width > MAX ? MAX / img.width : 1;
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
-          };
-          img.onerror = function () { reject(new Error('यह फोटो पढ़ी नहीं जा सकी। दूसरी फोटो चुनें।')); };
-          img.src = ev.target.result;
-        };
-        reader.onerror = function () { reject(new Error('फोटो पढ़ने में समस्या आई।')); };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    document.getElementById('new-p-img-file').addEventListener('change', async function (e) {
-      const wrap = document.getElementById('img-preview-wrap');
-      const prev = document.getElementById('img-preview');
-      const file = e.target.files && e.target.files[0];
-      if (!file) {
-        wrap.classList.add('hidden');
-        prev.removeAttribute('src');
-        return;
-      }
-      try {
-        const dataUrl = await compressImage(file);
-        prev.src = dataUrl;
-        wrap.classList.remove('hidden');
-      } catch (err) {
-        wrap.classList.add('hidden');
-        e.target.value = '';
-        alert(err.message);
-      }
-    });
-
-    document.getElementById('product-form').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      const btn = document.getElementById('add-p-btn');
-      btn.disabled = true;
-      btn.textContent = 'सेव हो रहा...';
-      try {
-        let img = '';
-        const file = document.getElementById('new-p-img-file').files[0];
-        if (file) img = await compressImage(file);
-        await api('/api/admin/products', {
-          method: 'POST',
-          body: JSON.stringify({
-            name: document.getElementById('new-p-name').value.trim(),
-            price: Number(document.getElementById('new-p-price').value),
-            weight: Number(document.getElementById('new-p-weight').value),
-            img: img
-          })
-        });
-        e.target.reset();
-        document.getElementById('new-p-weight').value = '1.0';
-        document.getElementById('img-preview-wrap').classList.add('hidden');
-        document.getElementById('img-preview').removeAttribute('src');
-        refresh();
-      } catch (ex) {
-        alert(ex.message || 'फोटो सेव करने में समस्या आई।');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'जोड़ें';
-      }
-    });
-
-    function showLabel(orderId) {
-      const o = orders.find(function (x) { return x.orderId === orderId; });
-      if (!o || !o.awb) return;
-      document.getElementById('lbl-name').textContent = o.customerName;
-      document.getElementById('lbl-addr').textContent = o.address + ', ' + o.city + (o.state ? ', ' + o.state : '') + ' - ' + o.pincode;
-      document.getElementById('lbl-phone').textContent = 'Ph: ' + o.customerPhone;
-      document.getElementById('lbl-awb').textContent = o.awb;
-      document.getElementById('lbl-oid').textContent = o.orderId;
-      document.getElementById('lbl-item').textContent = o.productName;
-      document.getElementById('lbl-weight').textContent = o.weight;
-      document.getElementById('label-modal').classList.remove('hidden');
-    }
-
-    document.getElementById('print-btn').addEventListener('click', function () { window.print(); });
-    document.getElementById('close-label').addEventListener('click', function () {
-      document.getElementById('label-modal').classList.add('hidden');
-    });
-
-    if (token) showDashboard(); else showLogin();
+    if (token) showDashboard();
   </script>
 </body>
 </html>
