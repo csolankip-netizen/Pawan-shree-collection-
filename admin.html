@@ -12,7 +12,7 @@
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v10.5</h1>
+      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v11</h1>
       <div class="flex items-center gap-2">
         <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
         <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 px-3 py-1.5 rounded-lg">लॉग आउट</button>
@@ -26,7 +26,7 @@
       <p id="login-error" class="hidden bg-red-50 text-red-700 text-xs p-2.5 rounded-lg mb-3 text-center font-semibold"></p>
       <form id="login-form" class="space-y-3 text-sm">
         <input required id="admin-password" type="password" placeholder="एडमिन पासवर्ड" class="w-full border rounded-lg px-3 py-2">
-        <button type="submit" class="w-full bg-rose-800 text-white py-2.5 rounded-xl font-bold">लॉगिन करें</button>
+        <button type="submit" id="login-btn" class="w-full bg-rose-800 text-white py-2.5 rounded-xl font-bold">लॉगिन करें</button>
       </form>
     </div>
 
@@ -34,12 +34,12 @@
       <!-- Stats Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">कुल ऑर्डर</p><p id="stat-orders" class="text-2xl font-bold text-rose-900">0</p></div>
-        <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">कन्फर्म पेमेंट (PAID)</p><p id="stat-revenue" class="text-2xl font-bold text-emerald-700">₹0</p></div>
+        <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">PAID / COD रेवेन्यू</p><p id="stat-revenue" class="text-2xl font-bold text-emerald-700">₹0</p></div>
         <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">ग्राहक (Users)</p><p id="stat-customers" class="text-2xl font-bold text-amber-700">0</p></div>
         <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">PS Courier वॉलेट / DB</p><p id="stat-wallet" class="text-lg font-bold">—</p><p id="stat-api-badge" class="text-[11px] text-stone-500"></p></div>
       </div>
 
-      <!-- Store Settings (Banner + Instagram Embed Code) -->
+      <!-- Store Settings -->
       <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-3">
         <h3 class="font-bold text-rose-950">स्टोर सेटिंग्स (बैनर &amp; Instagram फीड)</h3>
         <form id="settings-form" class="space-y-3 text-sm">
@@ -55,7 +55,7 @@
         </form>
       </div>
 
-      <!-- Product Management (Category, MRP, Description, Stock Toggle, Edit) -->
+      <!-- Product Management -->
       <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-4">
         <h3 class="font-bold text-rose-950">प्रोडक्ट्स मैनेजमेंट (कैटेगरी, MRP, विवरण &amp; स्टॉक)</h3>
         <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-sm items-center">
@@ -87,11 +87,11 @@
         <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm"></div>
       </div>
 
-      <!-- Orders with Status Filter, Copy Address, WhatsApp, CSV Export -->
+      <!-- Orders -->
       <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
         <div class="p-4 border-b space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक चालू है)</h3>
+            <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक चालू है • COD समर्थित)</h3>
             <div class="flex flex-wrap gap-2">
               <input id="order-search" type="text" placeholder="Order ID / नाम / नंबर खोजें..." class="border rounded-lg px-2.5 py-1 text-xs">
               <button type="button" id="export-csv-btn" class="text-xs bg-emerald-700 text-white px-3 py-1 rounded-full font-semibold">CSV डाउनलोड</button>
@@ -101,6 +101,7 @@
           <div id="order-status-tabs" class="flex flex-wrap gap-1.5 text-xs">
             <button type="button" data-ostat="all" class="px-3 py-1 rounded-full font-semibold bg-rose-800 text-white">सभी</button>
             <button type="button" data-ostat="pending" class="px-3 py-1 rounded-full font-semibold bg-amber-100 text-rose-950">Pending Dispatch</button>
+            <button type="button" data-ostat="cod" class="px-3 py-1 rounded-full font-semibold bg-amber-100 text-rose-950">COD ऑर्डर्स</button>
             <button type="button" data-ostat="booked" class="px-3 py-1 rounded-full font-semibold bg-amber-100 text-rose-950">Booked / Transit</button>
             <button type="button" data-ostat="delivered" class="px-3 py-1 rounded-full font-semibold bg-amber-100 text-rose-950">Delivered</button>
             <button type="button" data-ostat="cancelled" class="px-3 py-1 rounded-full font-semibold bg-amber-100 text-rose-950">Cancelled</button>
@@ -119,7 +120,7 @@
         <div class="p-4 border-b"><h3 class="font-bold text-rose-950">रजिस्टर्ड ग्राहक (मोबाइल + पासवर्ड / ऑर्डर से)</h3></div>
         <table class="w-full text-sm text-left">
           <thead class="bg-amber-50 text-stone-700">
-            <tr><th class="p-3">मोबाइल नंबर</th><th class="p-3">नाम</th><th class="p-3">अकाउंट</th><th class="p-3">कुल ऑर्डर</th><th class="p-3">PAID खर्च</th></tr>
+            <tr><th class="p-3">मोबाइल नंबर</th><th class="p-3">नाम</th><th class="p-3">अकाउंट</th><th class="p-3">कुल ऑर्डर</th><th class="p-3">कुल खर्च</th></tr>
           </thead>
           <tbody id="admin-customers-body" class="divide-y"></tbody>
         </table>
@@ -203,10 +204,21 @@
 
     document.getElementById('login-form').addEventListener('submit', async e => {
       e.preventDefault();
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'लॉगिन हो रहा है...';
       try {
         const d = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('admin-password').value }) });
         token = d.token; sessionStorage.setItem('ps_admin_token', token); showDashboard();
-      } catch (err) { const el = document.getElementById('login-error'); el.textContent = err.message; el.classList.remove('hidden'); }
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'लॉगिन करें';
+      }
     });
     document.getElementById('logout-btn').addEventListener('click', logout);
     document.getElementById('refresh-btn').addEventListener('click', refresh);
@@ -248,8 +260,7 @@
     document.getElementById('export-csv-btn').addEventListener('click', () => {
       const rows = [['OrderID','Date','Name','Phone','Address','City','State','Pincode','Product','Amount','Payment','AWB','Status']];
       orders.forEach(o => rows.push([o.orderId, o.createdAt || '', o.customerName, o.customerPhone, o.address, o.city, o.state, o.pincode, o.productName, o.amount, o.paymentStatus, o.awb || '', o.courierStatus || '']));
-      const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('
-');
+      const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'pawan-shree-orders.csv'; a.click();
@@ -268,10 +279,10 @@
         document.getElementById('set-banner').value = st.bannerText || '';
         document.getElementById('set-insta').value = st.instagramEmbed || '';
         document.getElementById('stat-orders').textContent = orders.length;
-        document.getElementById('stat-revenue').textContent = '₹' + orders.filter(x => x.paymentStatus === 'PAID').reduce((a, b) => a + b.amount, 0);
+        document.getElementById('stat-revenue').textContent = '₹' + orders.filter(x => x.paymentStatus === 'PAID' || x.paymentStatus === 'COD').reduce((a, b) => a + b.amount, 0);
         document.getElementById('stat-customers').textContent = customers.length;
         document.getElementById('stat-wallet').textContent = typeof s.walletBalance === 'number' ? '₹' + s.walletBalance : '—';
-        document.getElementById('stat-api-badge').textContent = 'DB: ' + s.database + ' • Pay: ' + s.paymentMode;
+        document.getElementById('stat-api-badge').textContent = 'DB: ' + s.database + ' • Pay: ' + s.paymentMode + ' • COD: ON';
         renderProducts();
         renderOrders();
         document.getElementById('admin-customers-body').innerHTML = customers.map(x =>
@@ -371,14 +382,21 @@
       const q = document.getElementById('order-search').value.trim().toLowerCase();
       let filtered = q ? orders.filter(o => (o.orderId + ' ' + o.customerName + ' ' + o.customerPhone + ' ' + (o.awb || '')).toLowerCase().includes(q)) : orders.slice();
       if (orderStat === 'pending') filtered = filtered.filter(o => !o.awb && !/cancel/i.test(o.psStatusCode || ''));
+      if (orderStat === 'cod') filtered = filtered.filter(o => o.paymentStatus === 'COD' || o.paymentMethod === 'COD');
       if (orderStat === 'booked') filtered = filtered.filter(o => o.awb && !/delivered|cancel/i.test(o.psStatusCode || ''));
       if (orderStat === 'delivered') filtered = filtered.filter(o => /delivered/i.test(o.psStatusCode || ''));
       if (orderStat === 'cancelled') filtered = filtered.filter(o => /cancel/i.test(o.psStatusCode || ''));
 
       document.getElementById('admin-orders-body').innerHTML = filtered.map(o => {
         const locked = o.paymentStatus === 'PAID';
+        const isCod = o.paymentStatus === 'COD' || o.paymentMethod === 'COD';
         const fullAddr = o.address + ', ' + o.city + ', ' + o.state + ' - ' + o.pincode;
         const waMsg = encodeURIComponent('Namaste ' + o.customerName + ', Pawan Shree Collection se aapka order ' + o.orderId + ' (' + o.productName + ') confirm hai.' + (o.awb ? ' Tracking ID: ' + o.awb : ''));
+        const payBadge = locked
+          ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-semibold">PAID 🔒</span>'
+          : (isCod
+              ? '<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full text-xs font-semibold">COD 💵</span>'
+              : '<span class="bg-slate-100 px-2 py-0.5 rounded-full text-xs">' + esc(o.paymentStatus) + '</span>');
         return '<tr class="align-top">' +
           '<td class="p-3 font-mono text-xs font-bold">' + esc(o.orderId) + '</td>' +
           '<td class="p-3">' + esc(o.customerName) + '<br><span class="text-xs text-stone-500">' + esc(o.customerPhone) + '</span><br><span class="text-[11px] text-stone-500">' + esc(fullAddr) + '</span><br>' +
@@ -388,7 +406,7 @@
             '</div></td>' +
           '<td class="p-3">' + esc(o.productName) + '</td>' +
           '<td class="p-3 font-bold">₹' + esc(o.amount) + '</td>' +
-          '<td class="p-3">' + (locked ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-semibold">PAID 🔒</span>' : '<span class="bg-slate-100 px-2 py-0.5 rounded-full text-xs">' + esc(o.paymentStatus) + '</span>') + '</td>' +
+          '<td class="p-3">' + payBadge + '</td>' +
           '<td class="p-3 text-xs">' + esc(o.awb || 'Pending') + '</td>' +
           '<td class="p-3 text-xs">' + (locked ? '<span class="text-stone-400">Cancel Locked</span>' : (o.awb ? '<button data-cancel="' + esc(o.orderId) + '" class="bg-red-100 text-red-700 px-2 py-1 rounded">Cancel</button>' : '<button data-dispatch="' + esc(o.orderId) + '" class="bg-rose-800 text-white px-2 py-1 rounded">Dispatch</button>')) + '</td>' +
         '</tr>';

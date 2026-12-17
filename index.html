@@ -30,15 +30,15 @@
   <main class="max-w-6xl mx-auto w-full px-4 py-5 flex-1">
     <section id="view-store">
       <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-2xl p-5 mb-4 border border-amber-200">
-        <span id="store-banner" class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी</span>
+        <span id="store-banner" class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी • COD उपलब्ध</span>
         <h2 id="cat-heading" class="text-2xl sm:text-3xl font-bold text-rose-950">रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन</h2>
-        <p class="text-sm text-stone-700 mt-1">पूरे भारत में फ्री होम डिलीवरी एवं सुरक्षित ऑनलाइन पेमेंट।</p>
+        <p class="text-sm text-stone-700 mt-1">पूरे भारत में फ्री होम डिलीवरी, कैश ऑन डिलीवरी (COD) एवं सुरक्षित ऑनलाइन पेमेंट।</p>
       </div>
 
       <!-- Trust Badges -->
       <div class="grid grid-cols-3 gap-2 mb-4 text-center text-[11px] sm:text-xs font-semibold text-rose-950">
         <div class="bg-white border border-amber-200 rounded-xl py-2 px-1">✓ 100% ओरिजिनल क्वालिटी</div>
-        <div class="bg-white border border-amber-200 rounded-xl py-2 px-1">🔒 सुरक्षित ऑनलाइन पेमेंट</div>
+        <div class="bg-white border border-amber-200 rounded-xl py-2 px-1">💵 COD &amp; ऑनलाइन पेमेंट</div>
         <div class="bg-white border border-amber-200 rounded-xl py-2 px-1">🚚 फ्री ऑल-इंडिया डिलीवरी</div>
       </div>
 
@@ -66,7 +66,7 @@
         <p class="text-stone-500 text-sm col-span-full text-center py-8">कलेक्शन लोड हो रहा है...</p>
       </div>
 
-      <!-- Instagram Feed Container (auto-populated when Admin saves Elfsight embed code) -->
+      <!-- Instagram Feed Container -->
       <div id="insta-section" class="hidden mt-10 bg-white rounded-2xl border border-amber-200 p-5">
         <h3 class="text-lg font-bold text-rose-950 text-center mb-3">Instagram पर हमारा लेटेस्ट कलेक्शन</h3>
         <div id="insta-embed-slot"></div>
@@ -116,7 +116,6 @@
     </section>
   </main>
 
-  <!-- Footer with mandatory Cashfree Verification Policies -->
   <footer class="bg-rose-950 text-amber-200/90 text-center py-5 px-4 text-xs mt-8 space-y-2">
     <div class="flex flex-wrap justify-center gap-x-4 gap-y-1.5 font-semibold">
       <button type="button" data-policy="about" class="hover:underline">About &amp; Contact Us</button>
@@ -128,7 +127,6 @@
     <p>© 2026 Pawan Shree Collection (पवन श्री कलेक्शन) • Main Bazaar, Peepaliya Kalan, Pali, Rajasthan (306307) • Ph: 9001495411</p>
   </footer>
 
-  <!-- Floating WhatsApp Button -->
   <a href="https://wa.me/919001495411?text=Namaste%20Pawan%20Shree%20Collection%2C%20mujhe%20ek%20product%20ki%20jankari%20chahiye."
      target="_blank" rel="noopener"
      class="fixed bottom-4 right-4 z-40 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-full shadow-lg text-xs sm:text-sm font-bold flex items-center gap-1.5">
@@ -147,7 +145,7 @@
         <h3 id="det-name" class="text-lg font-bold text-rose-950"></h3>
         <p id="det-price-row" class="text-lg font-bold text-emerald-700"></p>
         <p id="det-desc" class="text-sm text-stone-600 leading-relaxed"></p>
-        <p class="text-xs text-stone-500">वजन (लगभग): <span id="det-weight"></span> kg • फ्री ऑल-इंडिया होम डिलीवरी</p>
+        <p class="text-xs text-stone-500">वजन (लगभग): <span id="det-weight"></span> kg • फ्री ऑल-इंडिया होम डिलीवरी • COD उपलब्ध</p>
         <button type="button" id="det-buy-btn" class="w-full bg-rose-800 hover:bg-rose-900 text-white py-2.5 rounded-xl font-bold text-sm">अभी खरीदें (Buy Now)</button>
       </div>
     </div>
@@ -164,7 +162,7 @@
     </div>
   </div>
 
-  <!-- Checkout Modal -->
+  <!-- Checkout Modal (with Online Payment + Cash on Delivery Option) -->
   <div id="checkout-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
@@ -182,6 +180,20 @@
           <input required id="cust-city" name="city" placeholder="शहर" class="w-full border rounded-lg px-3 py-2">
           <input required id="cust-state" name="state" placeholder="राज्य (State)" class="w-full border rounded-lg px-3 py-2">
         </div>
+
+        <!-- Payment Method Selection -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+          <p class="text-xs font-bold text-rose-950">पेमेंट का तरीका चुनें:</p>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input type="radio" name="paymentMethod" value="ONLINE" checked>
+            <span>💳 ऑनलाइन पेमेंट (UPI / Card / NetBanking)</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input type="radio" name="paymentMethod" value="COD">
+            <span>💵 कैश ऑन डिलीवरी (Cash on Delivery - COD)</span>
+          </label>
+        </div>
+
         <p id="checkout-msg" class="hidden text-xs font-semibold text-rose-700"></p>
         <button type="submit" id="pay-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">सुरक्षित पेमेंट करें (UPI / Card / NetBanking)</button>
       </form>
@@ -189,7 +201,8 @@
   </div>
 
   <script>
-    const PAY_BTN_TEXT = 'सुरक्षित पेमेंट करें (UPI / Card / NetBanking)';
+    const PAY_ONLINE_TEXT = 'सुरक्षित पेमेंट करें (UPI / Card / NetBanking)';
+    const PAY_COD_TEXT = 'ऑर्डर कन्फर्म करें (Cash on Delivery)';
     const CAT_LABELS = {
       all: 'रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन',
       poshak: 'राजपूती पोशाक कलेक्शन',
@@ -206,19 +219,19 @@
       },
       shipping: {
         title: 'Shipping & Delivery Policy',
-        body: '<p>• सभी प्रीपेड ऑर्डर्स पर पूरे भारत में <strong>फ्री होम डिलीवरी</strong> उपलब्ध है।</p><p>• ऑर्डर कन्फर्म (PAID) होने के <strong>24 से 48 घंटे</strong> के अंदर पार्सल डिस्पैच कर दिया जाता है।</p><p>• सामान्यतः <strong>4 से 7 कार्य दिवसों (Working Days)</strong> में डिलीवरी हो जाती है।</p><p>• डिस्पैच के बाद आप हमारी वेबसाइट के "ट्रैक ऑर्डर" टैब से लाइव स्टेटस देख सकते हैं।</p>'
+        body: '<p>• सभी ऑर्डर्स (ऑनलाइन एवं COD) पर पूरे भारत में <strong>फ्री होम डिलीवरी</strong> उपलब्ध है।</p><p>• ऑर्डर कन्फर्म होने के <strong>24 से 48 घंटे</strong> के अंदर पार्सल डिस्पैच कर दिया जाता है।</p><p>• सामान्यतः <strong>4 से 7 कार्य दिवसों (Working Days)</strong> में डिलीवरी हो जाती है।</p>'
       },
       refund: {
         title: 'Return, Refund & Cancellation Policy',
-        body: '<p>• <strong>Cancellation:</strong> पेमेंट कन्फर्म (PAID) हो जाने के बाद ऑर्डर लॉक हो जाता है और ऑटो-डिस्पैच प्रोसेस में चला जाता है, इसलिए paid ऑर्डर पोर्टल से कैंसिल नहीं होता।</p><p>• <strong>Return / Exchange:</strong> अगर आपको गलत या डैमेज प्रोडक्ट प्राप्त होता है, तो डिलीवरी के <strong>48 घंटे</strong> के अंदर <strong>ओपनिंग वीडियो (Unboxing Video)</strong> के साथ हमारे WhatsApp (9001495411) पर संपर्क करें।</p><p>• वेरिफिकेशन के बाद 5–7 कार्य दिवसों में एक्सचेंज या रिफंड प्रोसेस कर दिया जाएगा।</p>'
+        body: '<p>• <strong>Cancellation:</strong> पेमेंट कन्फर्म (PAID) हो जाने के बाद ऑर्डर लॉक हो जाता है और ऑटो-डिस्पैच प्रोसेस में चला जाता है।</p><p>• <strong>Return / Exchange:</strong> अगर आपको गलत या डैमेज प्रोडक्ट प्राप्त होता है, तो डिलीवरी के <strong>48 घंटे</strong> के अंदर <strong>ओपनिंग वीडियो (Unboxing Video)</strong> के साथ हमारे WhatsApp (9001495411) पर संपर्क करें।</p>'
       },
       privacy: {
         title: 'Privacy Policy',
-        body: '<p>हम आपकी प्राइवेसी का सम्मान करते हैं। ऑर्डर पूरा करने के लिए लिया गया नाम, मोबाइल नंबर और पता केवल डिलीवरी और ऑर्डर अपडेट के लिए उपयोग किया जाता है।</p><p>हम किसी भी थर्ड पार्टी को आपका व्यक्तिगत डेटा नहीं बेचते। सभी ऑनलाइन पेमेंट सुरक्षित पेमेंट गेटवे के माध्यम से प्रोसेस होते हैं।</p>'
+        body: '<p>हम आपकी प्राइवेसी का सम्मान करते हैं। ऑर्डर पूरा करने के लिए लिया गया नाम, मोबाइल नंबर और पता केवल डिलीवरी और ऑर्डर अपडेट के लिए उपयोग किया जाता है।</p>'
       },
       terms: {
         title: 'Terms & Conditions',
-        body: '<p>• वेबसाइट पर दिखाए गए सभी दाम <strong>FIXED PRICE (एक दाम, सही दाम)</strong> हैं।</p><p>• लाइटिंग और स्क्रीन सेटिंग्स के कारण कपड़े के रंग में हल्का अंतर हो सकता है।</p><p>• सभी विवाद Pali (Rajasthan) न्यायक्षेत्र के अधीन होंगे।</p>'
+        body: '<p>• वेबसाइट पर दिखाए गए सभी दाम <strong>FIXED PRICE (एक दाम, सही दाम)</strong> हैं।</p><p>• सभी विवाद Pali (Rajasthan) न्यायक्षेत्र के अधीन होंगे।</p>'
       }
     };
 
@@ -233,6 +246,14 @@
 
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
     function updateAccountBtn() { document.getElementById('tab-account').textContent = custToken ? 'मेरे ऑर्डर्स' : 'लॉगिन'; }
+
+    // Switch submit button text when toggling Online vs COD
+    document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const isCod = document.querySelector('input[name="paymentMethod"]:checked')?.value === 'COD';
+        document.getElementById('pay-submit-btn').textContent = isCod ? PAY_COD_TEXT : PAY_ONLINE_TEXT;
+      });
+    });
 
     function showView(tab) {
       ['store','track','account'].forEach(t => {
@@ -250,7 +271,6 @@
     document.getElementById('close-detail').addEventListener('click', () => document.getElementById('detail-modal').classList.add('hidden'));
     document.getElementById('close-policy').addEventListener('click', () => document.getElementById('policy-modal').classList.add('hidden'));
 
-    // Policies
     document.querySelectorAll('[data-policy]').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = POLICIES[btn.getAttribute('data-policy')];
@@ -261,7 +281,6 @@
       });
     });
 
-    // Settings (Banner & Instagram Embed)
     async function loadSettings() {
       try {
         const s = await fetch('/api/settings').then(r => r.json());
@@ -353,6 +372,9 @@
       if (custPhone) document.getElementById('cust-phone').value = custPhone;
       if (custName) document.getElementById('cust-name').value = custName;
       document.getElementById('checkout-msg').classList.add('hidden');
+      const onlineRadio = document.querySelector('input[name="paymentMethod"][value="ONLINE"]');
+      if (onlineRadio) onlineRadio.checked = true;
+      document.getElementById('pay-submit-btn').textContent = PAY_ONLINE_TEXT;
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
 
@@ -446,7 +468,7 @@
         if (!orders.length) { listEl.innerHTML = '<p class="text-stone-500 text-xs">अभी इस नंबर से कोई ऑर्डर नहीं है।</p>'; return; }
         listEl.innerHTML = orders.map(o =>
           '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">' +
-            '<div class="flex justify-between font-bold text-rose-950"><span>' + esc(o.orderId) + '</span><span>₹' + esc(o.amount) + '</span></div>' +
+            '<div class="flex justify-between font-bold text-rose-950"><span>' + esc(o.orderId) + '</span><span>₹' + esc(o.amount) + ' (' + esc(o.paymentStatus) + ')</span></div>' +
             '<p class="text-xs">' + esc(o.productName) + '</p>' +
             '<p class="text-xs text-emerald-700 font-semibold">' + esc(o.courierStatus) + '</p>' +
             (o.awb ? '<p class="text-[11px] font-mono text-stone-600">Tracking: ' + esc(o.awb) + '</p>' : '') +
@@ -455,7 +477,6 @@
       } catch (_) { listEl.innerHTML = '<p class="text-rose-700 text-xs">ऑर्डर्स लोड नहीं हो पाए।</p>'; }
     }
 
-    // Checkout & Pincode
     document.getElementById('cust-pincode').addEventListener('input', async e => {
       const pin = e.target.value.replace(/\D/g, '').slice(0, 6);
       e.target.value = pin;
@@ -482,11 +503,18 @@
       if (!selectedProduct) return;
       const btn = document.getElementById('pay-submit-btn'), msg = document.getElementById('checkout-msg');
       const body = Object.fromEntries(new FormData(e.target).entries()); body.productId = selectedProduct.id;
+      const isCod = body.paymentMethod === 'COD';
       btn.disabled = true; btn.textContent = 'प्रोसेस हो रहा है...'; msg.classList.add('hidden');
       try {
         const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const d = await r.json();
         if (!r.ok || !d.success) throw new Error(d.message || 'ऑर्डर नहीं बन पाया');
+        if (d.paymentMode === 'COD') {
+          document.getElementById('checkout-modal').classList.add('hidden'); e.target.reset();
+          alert('आपका Cash on Delivery (COD) ऑर्डर कन्फर्म हो गया है!\nOrder ID: ' + d.orderId);
+          showView('track'); document.getElementById('track-input').value = d.orderId; trackOrder();
+          return;
+        }
         if (d.paymentMode === 'LIVE' && d.paymentSessionId) {
           await loadPaymentSdk();
           window.Cashfree({ mode: d.cfMode || 'sandbox' }).checkout({ paymentSessionId: d.paymentSessionId, redirectTarget: '_self' });
@@ -496,7 +524,7 @@
         alert('डेमो ऑर्डर बना: ' + d.orderId);
         showView('track'); document.getElementById('track-input').value = d.orderId; trackOrder();
       } catch (err) { msg.textContent = err.message; msg.classList.remove('hidden'); }
-      finally { btn.disabled = false; btn.textContent = PAY_BTN_TEXT; }
+      finally { btn.disabled = false; btn.textContent = isCod ? PAY_COD_TEXT : PAY_ONLINE_TEXT; }
     });
 
     async function trackOrder() {
@@ -508,7 +536,7 @@
         const r = await fetch('/api/orders/' + encodeURIComponent(q));
         const o = await r.json();
         if (!r.ok) { el.innerHTML = '<span class="text-rose-700 font-semibold">कोई ऑर्डर नहीं मिला।</span>'; return; }
-        el.innerHTML = '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-1"><strong>' + esc(o.orderId) + '</strong><br>' + esc(o.productName) + ' • ₹' + esc(o.amount) + '<br><span class="text-emerald-700 font-bold">' + esc(o.courierStatus) + '</span><br>AWB: ' + esc(o.awb || 'जल्द अपडेट होगा') + '</div>';
+        el.innerHTML = '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-1"><strong>' + esc(o.orderId) + '</strong><br>' + esc(o.productName) + ' • ₹' + esc(o.amount) + ' (' + esc(o.paymentStatus) + ')<br><span class="text-emerald-700 font-bold">' + esc(o.courierStatus) + '</span><br>AWB: ' + esc(o.awb || 'जल्द अपडेट होगा') + '</div>';
       } catch (_) { el.innerHTML = 'सर्वर से कनेक्ट नहीं हो पाया।'; }
     }
     document.getElementById('track-btn').addEventListener('click', trackOrder);

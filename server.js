@@ -64,7 +64,7 @@ const KESARIYA_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
 );
 
 const DEFAULT_SETTINGS = {
-  bannerText: 'FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी',
+  bannerText: 'FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी • COD उपलब्ध',
   instagramEmbed: ''
 };
 
@@ -344,6 +344,7 @@ async function bookOrderInPsCourier(order) {
     const itemText = String(order.productName || 'Ethnic Apparel').trim().slice(0, 80);
     const grams = Math.min(50000, Math.max(1, Math.round((Number(order.weight) || 1.0) * 1000)));
     const valueRs = Math.min(200000, Math.max(1, Math.round(Number(order.amount) || 100)));
+    const pMode = order.paymentMethod === 'COD' ? 'cod' : 'prepaid';
 
     const payload = {
       sender: { ...PS_SENDER },
@@ -357,7 +358,7 @@ async function bookOrderInPsCourier(order) {
         item: itemText.length >= 2 ? itemText : 'Apparel Parcel',
         value: valueRs,
         g: grams,
-        paymentMode: 'prepaid'
+        paymentMode: pMode
       }]
     };
 
@@ -491,9 +492,10 @@ app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
-    service: 'Pawan Shree Collection v10.5',
+    service: 'Pawan Shree Collection v11',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
+    codEnabled: true,
     categories: VALID_CATEGORIES,
     paymentMode: cashfreeReady() ? 'LIVE' : 'DEMO',
     psCourierConfigured: psCourierReady(),
@@ -501,7 +503,6 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Public Store Settings (Banner + Instagram Embed)
 app.get('/api/settings', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(db.settings || DEFAULT_SETTINGS);
@@ -566,7 +567,7 @@ app.get('/api/customer/orders', requireCustomer, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(list.map(o => ({
     orderId: o.orderId, productName: o.productName, amount: o.amount,
-    paymentStatus: o.paymentStatus,
+    paymentStatus: o.paymentStatus, paymentMethod: o.paymentMethod || 'PREPAID',
     courierStatus: o.courierStatus || friendlyPublicStatus(o.psStatusCode, o.courierStatusRaw),
     awb: o.awb || '', createdAt: o.createdAt
   })));
@@ -621,6 +622,7 @@ app.get('/api/admin/status', requireAdmin, async (req, res) => {
     paymentMode: cashfreeReady() ? 'LIVE' : 'DEMO',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
+    codEnabled: true,
     psCourierReady: psCourierReady(),
     psCourierAutoBook: PS_AUTO_BOOK,
     walletBalance,
@@ -636,13 +638,13 @@ app.get('/api/admin/customers', requireAdmin, (req, res) => {
     createdAt: c.createdAt, lastLoginAt: c.lastLoginAt,
     ordersCount: db.orders.filter(o => String(o.customerPhone || '') === c.phone).length,
     totalSpent: db.orders
-      .filter(o => String(o.customerPhone || '') === c.phone && o.paymentStatus === 'PAID')
+      .filter(o => String(o.customerPhone || '') === c.phone && (o.paymentStatus === 'PAID' || o.paymentStatus === 'COD'))
       .reduce((s, o) => s + (Number(o.amount) || 0), 0)
   }));
   res.json(enriched);
 });
 
-// ---------- Products (Category, MRP, Description, Stock Toggle, Edit) ----------
+// ---------- Products ----------
 app.get('/api/products', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const cat = String(req.query.category || '').trim().toLowerCase();
@@ -713,7 +715,7 @@ app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
   res.json({ success: true });
 });
 
-// ---------- Orders (Customer) ----------
+// ---------- Orders (Customer — Online Prepaid + Cash on Delivery) ----------
 app.post('/api/orders', async (req, res) => {
   try {
     const b = req.body || {};
@@ -727,6 +729,7 @@ app.post('/api/orders', async (req, res) => {
     let city = String(b.city || '').trim().slice(0, 60);
     let state = String(b.state || '').trim().slice(0, 60);
     const pincode = String(b.pincode || '').replace(/\D/g, '');
+    const paymentMethod = String(b.paymentMethod || 'ONLINE').trim().toUpperCase() === 'COD' ? 'COD' : 'ONLINE';
 
     if (name.length < 2) return res.status(400).json({ success: false, message: 'कृपया पूरा नाम भरें।' });
     if (!PH_RE.test(phone)) return res.status(400).json({ success: false, message: 'सही 10 अंकों का मोबाइल नंबर भरें।' });
@@ -745,12 +748,22 @@ app.post('/api/orders', async (req, res) => {
     const order = {
       orderId, productId: product.id, productName: product.name, amount: Math.round(product.price),
       weight: Number(product.weight) || 1.0, customerName: name, customerPhone: phone,
-      address, city, state, pincode, paymentStatus: 'PENDING', paymentSessionId: null,
-      courierStatus: 'पेमेंट बाकी है', courierStatusRaw: 'Pending payment',
+      address, city, state, pincode,
+      paymentMethod,
+      paymentStatus: paymentMethod === 'COD' ? 'COD' : 'PENDING',
+      paymentSessionId: null,
+      courierStatus: paymentMethod === 'COD' ? 'COD ऑर्डर कन्फर्म (डिस्पैच की तैयारी)' : 'पेमेंट बाकी है',
+      courierStatusRaw: paymentMethod === 'COD' ? 'COD Confirmed' : 'Pending payment',
       awb: '', bookedVia: '', psManual: false, courierPartner: '', psFee: 0, psWeightG: 0,
       psStatusCode: '', riderName: '', riderPhone: '', timeline: [], courierError: '',
       syncedAt: null, createdAt: new Date().toISOString()
     };
+
+    if (paymentMethod === 'COD') {
+      db.orders.unshift(order);
+      save();
+      return res.json({ success: true, orderId, amount: order.amount, paymentMode: 'COD' });
+    }
 
     const isLive = cashfreeReady();
     if (isLive) {
@@ -795,7 +808,7 @@ app.post('/api/orders/:id/verify', async (req, res) => {
       if (PS_AUTO_BOOK && psCourierReady() && !o.awb) await markOrderPaidAndBook(o);
       return res.json({ success: true, paymentStatus: o.paymentStatus });
     }
-    if (!cashfreeReady()) return res.json({ success: true, paymentStatus: o.paymentStatus });
+    if (o.paymentStatus === 'COD' || !cashfreeReady()) return res.json({ success: true, paymentStatus: o.paymentStatus });
     const r = await fetch(`${CF_BASE}/${encodeURIComponent(o.orderId)}`, { headers: cfHeaders(), signal: AbortSignal.timeout(15000) });
     const d = await r.json().catch(() => ({}));
     if (r.ok && String(d.order_status || '').toUpperCase() === 'PAID') await markOrderPaidAndBook(o);
@@ -817,7 +830,7 @@ app.get('/api/orders/:id', async (req, res) => {
     : [];
   res.json({
     orderId: o.orderId, productName: o.productName, productImg: prod ? prod.img : '',
-    amount: o.amount, paymentStatus: o.paymentStatus,
+    amount: o.amount, paymentStatus: o.paymentStatus, paymentMethod: o.paymentMethod || 'ONLINE',
     courierStatus: o.courierStatus || friendlyPublicStatus(o.psStatusCode, o.courierStatusRaw),
     awb: o.awb || '', timeline: publicTimeline, createdAt: o.createdAt
   });
@@ -834,7 +847,9 @@ app.post('/api/admin/orders/:id/dispatch', requireAdmin, async (req, res) => {
   const o = db.orders.find(x => x.orderId.toUpperCase() === q);
   if (!o) return res.status(404).json({ success: false, message: 'ऑर्डर नहीं मिला' });
   if (o.awb) return res.json({ success: true, order: o });
-  if (cashfreeReady() && o.paymentStatus !== 'PAID') return res.status(400).json({ success: false, message: 'पेमेंट कन्फर्म (PAID) होने के बाद ही डिस्पैच करें।' });
+  if (cashfreeReady() && o.paymentStatus !== 'PAID' && o.paymentStatus !== 'COD') {
+    return res.status(400).json({ success: false, message: 'पेमेंट कन्फर्म (PAID) या COD ऑर्डर ही डिस्पैच करें।' });
+  }
   if (!psCourierReady()) return res.status(400).json({ success: false, message: 'Render में PS_COURIER_API_KEY सेट नहीं है।' });
   const out = await bookOrderInPsCourier(o);
   if (!out.ok) return res.status(out.status === 402 ? 402 : 400).json({ success: false, message: out.message });
@@ -872,7 +887,13 @@ app.post('/api/admin/orders/:id/cancel', requireAdmin, async (req, res) => {
   if (o.paymentStatus === 'PAID') {
     return res.status(403).json({ success: false, message: 'यह ऑर्डर PAID है और लॉक है — पेड ऑर्डर यहाँ से कैंसिल नहीं किया जा सकता।' });
   }
-  if (!o.awb) return res.status(400).json({ success: false, message: 'यह ऑर्डर अभी बुक नहीं हुआ है।' });
+  if (!o.awb) {
+    o.psStatusCode = 'cancelled';
+    o.courierStatusRaw = 'Cancelled by admin';
+    o.courierStatus = 'ऑर्डर कैंसिल हो गया (Cancelled)';
+    save();
+    return res.json({ success: true, refunded: false, message: 'ऑर्डर कैंसिल हो गया।', order: o });
+  }
   if (o.bookedVia !== 'ps_courier' || !psCourierReady()) return res.status(400).json({ success: false, message: 'यह ऑर्डर PS Courier API से बुक नहीं हुआ है।' });
   try {
     const r = await fetch(`${PS_COURIER_BASE}/api/cancel`, {
@@ -895,6 +916,6 @@ app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'A
 app.get('*', (req, res) => sendHtml(res, 'index.html', 'index.html not found.'));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v10.5 running on port ${PORT}`);
-  console.log(`Storage: ${DATABASE_URL ? 'Neon PostgreSQL' : 'data.json'} | Auth: PHONE_PASSWORD`);
+  console.log(`Pawan Shree Collection v11 running on port ${PORT}`);
+  console.log(`Storage: ${DATABASE_URL ? 'Neon PostgreSQL' : 'data.json'} | Auth: PHONE_PASSWORD | COD: ON`);
 });
