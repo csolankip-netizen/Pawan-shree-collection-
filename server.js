@@ -12,7 +12,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(__dirname));
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'Pawan Shree Collection v5' });
+  res.json({ status: 'ok', service: 'Pawan Shree Collection v6' });
 });
 
 // Admin Login Verification (Name, Phone, Email + Password)
@@ -27,7 +27,7 @@ app.post('/api/admin/login', (req, res) => {
   return res.json({ success: true, message: 'लॉगिन सफल' });
 });
 
-// Cashfree Order Endpoint
+// Background Cashfree Order Endpoint
 app.post('/api/create-order', async (req, res) => {
   const { orderId, amount, customerName, customerPhone } = req.body;
   const appId = process.env.CASHFREE_APP_ID;
@@ -68,7 +68,7 @@ app.post('/api/create-order', async (req, res) => {
   }
 });
 
-// PS Courier Booking Endpoint
+// Background PS Courier Booking Endpoint
 app.post('/api/ps-courier/book', (req, res) => {
   const { orderId } = req.body;
   const awb = 'PSC' + Math.floor(10000000 + Math.random() * 90000000);

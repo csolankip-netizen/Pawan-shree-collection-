@@ -1,4 +1,4 @@
-# Pawan Shree Collection — Storefront & Protected Admin (v5)
+# Pawan Shree Collection — Storefront & Protected Admin (v6)
 
 ## Separate URLs
 - **Customer Storefront:** `https://your-site.onrender.com/`
@@ -8,8 +8,8 @@
 - Default password: `Pawan@2026`
 - To change it, add `ADMIN_PASSWORD` in Render -> Environment Variables.
 
-## Files Included
-- `public/index.html` — Customer storefront & order tracking (no admin link visible)
-- `public/admin.html` — Admin dashboard with Direct Gallery Photo Upload, Auto-Compress, and Password Lock
-- `server.js` — Express backend with `/admin` route & server-side password check
-- `package.json`, `.env.example`, `.gitignore`, `README.md`
+## What's New in v6
+- **Free Home Delivery** shown on storefront (shipping included in product price)
+- **Cashfree & PS Courier hidden from storefront UI** (both run silently in the background)
+- **Inline Order Tracking box** right at the bottom of the storefront page
+- **Direct Gallery Photo Upload** with auto-compression in Admin Panel
