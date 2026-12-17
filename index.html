@@ -67,7 +67,7 @@
   </footer>
 
   <div id="checkout-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
         <h3 class="text-lg font-bold text-rose-950">ऑर्डर कन्फर्म करें</h3>
         <button type="button" id="close-checkout" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
@@ -75,13 +75,15 @@
       <p id="checkout-product-name" class="text-sm font-semibold text-stone-700 mb-1"></p>
       <p id="checkout-price-info" class="text-sm text-emerald-700 font-bold mb-4"></p>
       <form id="checkout-form" class="space-y-3 text-sm">
-        <input required name="customerName" placeholder="पूरा नाम" maxlength="80" class="w-full border rounded-lg px-3 py-2">
-        <input required name="customerPhone" type="tel" placeholder="मोबाइल नंबर (10 अंक)" pattern="[0-9]{10}" class="w-full border rounded-lg px-3 py-2">
-        <textarea required name="address" placeholder="पूरा पता" rows="2" maxlength="300" class="w-full border rounded-lg px-3 py-2"></textarea>
+        <input required name="customerName" placeholder="पूरा नाम" minlength="2" maxlength="80" class="w-full border rounded-lg px-3 py-2">
+        <input required name="customerPhone" type="tel" placeholder="मोबाइल नंबर (10 अंक)" pattern="[6-9][0-9]{9}" maxlength="10" class="w-full border rounded-lg px-3 py-2">
+        <textarea required name="address" placeholder="पूरा पता (मकान/गली/इलाका)" minlength="8" rows="2" maxlength="250" class="w-full border rounded-lg px-3 py-2"></textarea>
+        <input required id="cust-pincode" name="pincode" type="tel" placeholder="पिनकोड (6 अंक — शहर/राज्य अपने-आप भरेगा)" pattern="[1-9][0-9]{5}" maxlength="6" class="w-full border rounded-lg px-3 py-2">
         <div class="grid grid-cols-2 gap-2">
-          <input required name="city" placeholder="शहर" maxlength="60" class="w-full border rounded-lg px-3 py-2">
-          <input required name="pincode" type="tel" placeholder="पिनकोड" pattern="[0-9]{6}" class="w-full border rounded-lg px-3 py-2">
+          <input required id="cust-city" name="city" placeholder="शहर" minlength="2" maxlength="60" class="w-full border rounded-lg px-3 py-2">
+          <input required id="cust-state" name="state" placeholder="राज्य (State)" minlength="2" maxlength="60" class="w-full border rounded-lg px-3 py-2">
         </div>
+        <p id="pin-status" class="hidden text-[11px] text-emerald-700"></p>
         <p id="checkout-msg" class="hidden text-xs font-semibold text-rose-700"></p>
         <button type="submit" id="pay-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">
           सुरक्षित पेमेंट करें (UPI / Card / NetBanking)
@@ -150,6 +152,27 @@
     document.getElementById('tab-track').addEventListener('click', function () { showView('track'); });
     document.getElementById('close-checkout').addEventListener('click', closeCheckout);
 
+    // Auto-fill city and state when 6-digit pincode is entered
+    document.getElementById('cust-pincode').addEventListener('input', async function (e) {
+      const pin = e.target.value.replace(/\D/g, '').slice(0, 6);
+      e.target.value = pin;
+      const st = document.getElementById('pin-status');
+      if (!/^[1-9]\d{5}$/.test(pin)) {
+        st.classList.add('hidden');
+        return;
+      }
+      try {
+        const r = await fetch('/api/pincode/' + encodeURIComponent(pin));
+        const d = await r.json();
+        if (d && d.city && d.state) {
+          document.getElementById('cust-city').value = d.city;
+          document.getElementById('cust-state').value = d.state;
+          st.textContent = d.city + ', ' + d.state + ' सेलेक्ट हो गया';
+          st.classList.remove('hidden');
+        }
+      } catch (_) {}
+    });
+
     async function loadProducts() {
       const grid = document.getElementById('products-grid');
       try {
@@ -200,6 +223,7 @@
       if (!selectedProduct) return;
       document.getElementById('checkout-product-name').textContent = selectedProduct.name;
       document.getElementById('checkout-price-info').textContent = 'कुल राशि: ₹' + selectedProduct.price + ' (फ्री होम डिलीवरी)';
+      document.getElementById('pin-status').classList.add('hidden');
       setCheckoutMsg('');
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
@@ -257,6 +281,7 @@
 
       closeCheckout();
       e.target.reset();
+      document.getElementById('pin-status').classList.add('hidden');
       btn.disabled = false;
       btn.textContent = PAY_BTN_TEXT;
       alert('डेमो ऑर्डर बना: ' + data.orderId + '\nकोई पेमेंट नहीं हुआ है (टेस्ट मोड)।');
@@ -281,14 +306,34 @@
           res.innerHTML = '<span class="text-rose-700 font-semibold">कोई ऑर्डर नहीं मिला। कृपया सही Order ID डालें।</span>';
           return;
         }
+        const imgHtml = o.productImg
+          ? '<img src="' + esc(o.productImg) + '" alt="' + esc(o.productName) + '" class="w-14 h-16 rounded-lg object-cover border border-amber-300 shrink-0" onerror="this.style.display=\'none\'">'
+          : '';
+        const tlHtml = Array.isArray(o.timeline) && o.timeline.length
+          ? '<div class="mt-2 pt-2 border-t border-amber-200 space-y-1">' +
+              '<p class="text-xs font-bold text-rose-950">कूरियर अपडेट:</p>' +
+              o.timeline.slice(0, 5).map(function (ev) {
+                const when = ev.ts ? String(ev.ts).slice(0, 16).replace('T', ' ') : '';
+                return '<p class="text-[11px] text-stone-700">• ' + esc(ev.st || ev.rem || 'Update') +
+                  (ev.loc ? ' — ' + esc(ev.loc) : '') +
+                  (when ? ' <span class="text-stone-400">(' + esc(when) + ')</span>' : '') + '</p>';
+              }).join('') +
+            '</div>'
+          : '';
         res.innerHTML =
-          '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-1 text-sm text-stone-800">' +
-            '<p><strong>Order ID:</strong> ' + esc(o.orderId) + '</p>' +
-            '<p><strong>प्रोडक्ट:</strong> ' + esc(o.productName) + '</p>' +
-            '<p><strong>राशि:</strong> ₹' + esc(o.amount) + ' (फ्री होम डिलीवरी)</p>' +
-            '<p><strong>पेमेंट:</strong> ' + esc(formatPaymentStatus(o.paymentStatus)) + '</p>' +
-            '<p><strong>कूरियर स्टेटस:</strong> <span class="text-emerald-700 font-bold">' + esc(o.courierStatus) + '</span></p>' +
-            '<p><strong>ट्रैकिंग नंबर:</strong> ' + esc(o.awb || 'जल्द अपडेट होगा') + '</p>' +
+          '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-stone-800">' +
+            '<div class="flex items-start gap-3">' +
+              imgHtml +
+              '<div class="space-y-1 min-w-0">' +
+                '<p><strong>Order ID:</strong> ' + esc(o.orderId) + '</p>' +
+                '<p><strong>प्रोडक्ट:</strong> ' + esc(o.productName) + '</p>' +
+                '<p><strong>राशि:</strong> ₹' + esc(o.amount) + ' (फ्री होम डिलीवरी)</p>' +
+                '<p><strong>पेमेंट:</strong> ' + esc(formatPaymentStatus(o.paymentStatus)) + '</p>' +
+                '<p><strong>कूरियर स्टेटस:</strong> <span class="text-emerald-700 font-bold">' + esc(o.courierStatus) + '</span></p>' +
+                '<p><strong>ट्रैकिंग नंबर:</strong> ' + esc(o.awb || 'जल्द अपडेट होगा') + '</p>' +
+              '</div>' +
+            '</div>' +
+            tlHtml +
           '</div>';
       } catch (_) {
         res.innerHTML = '<span class="text-rose-700 font-semibold">सर्वर से कनेक्ट नहीं हो पाया।</span>';
