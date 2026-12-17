@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login • Pawan Shree Collection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans Devanagari', sans-serif; }
+    @media print {
+      body * { visibility: hidden; }
+      #thermal-label, #thermal-label * { visibility: visible; }
+      #thermal-label { position: absolute; left: 0; top: 0; width: 4in; height: 6in; border: 2px solid #000; }
+    }
+  </style>
+</head>
+<body class="bg-amber-50/40 text-stone-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-bold">Pawan Shree Collection • Admin Panel</h1>
+        <p id="admin-welcome" class="text-xs text-amber-200 hidden"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
+        <button onclick="logout()" id="logout-btn" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg border border-amber-300/40">लॉग आउट</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-4 py-8 flex-1">
+
+    <!-- PASSWORD PROTECTED LOGIN FORM -->
+    <div id="login-box" class="max-w-md mx-auto bg-white rounded-2xl p-6 shadow-md border border-amber-200 mt-4">
+      <div class="text-center mb-5">
+        <span class="inline-block bg-rose-100 text-rose-900 text-xs font-bold px-3 py-1 rounded-full mb-2">🔒 Owner Only Access</span>
+        <h2 class="text-xl font-bold text-rose-950">एडमिन लॉगिन</h2>
+        <p class="text-xs text-stone-500 mt-1">अपना नाम, मोबाइल नंबर, ईमेल और पासवर्ड डालें</p>
+      </div>
+
+      <p id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs p-2.5 rounded-lg mb-4 text-center font-semibold"></p>
+
+      <form onsubmit="handleLogin(event)" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">पूरा नाम</label>
+          <input required id="admin-name" placeholder="उदा. Pawan Shree" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">मोबाइल नंबर (10 अंक)</label>
+          <input required id="admin-phone" type="tel" pattern="[0-9]{10}" placeholder="9001495411" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">ईमेल एड्रेस</label>
+          <input required id="admin-email" type="email" placeholder="example@gmail.com" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">एडमिन पासवर्ड</label>
+          <input required id="admin-password" type="password" placeholder="पासवर्ड डालें" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+        <button type="submit" id="login-submit" class="w-full bg-rose-800 hover:bg-rose-900 text-white py-2.5 rounded-xl font-bold shadow mt-2">
+          अनलॉक करें और लॉगिन करें
+        </button>
+      </form>
+    </div>
+
+    <!-- ADMIN DASHBOARD CONTENT -->
+    <div id="admin-box" class="hidden space-y-6">
+      <!-- STATS -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm">
+          <p class="text-xs text-stone-500">कुल ऑर्डर</p>
+          <p id="stat-orders" class="text-2xl font-bold text-rose-900">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm">
+          <p class="text-xs text-stone-500">Cashfree रेवेन्यू (Prepaid)</p>
+          <p id="stat-revenue" class="text-2xl font-bold text-emerald-700">₹0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm">
+          <p class="text-xs text-stone-500">PS Courier डिस्पैच</p>
+          <p id="stat-dispatched" class="text-2xl font-bold text-amber-700">0</p>
+        </div>
+      </div>
+
+      <!-- PRODUCTS MANAGEMENT -->
+      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <h3 class="font-bold text-rose-950">प्रोडक्ट्स मैनेजमेंट</h3>
+          <button onclick="simulateIgPost()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">
+            + Instagram पोस्ट सिंक करें
+          </button>
+        </div>
+        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5 text-sm">
+          <input required id="new-p-name" placeholder="प्रोडक्ट का नाम" class="border rounded-lg px-3 py-2">
+          <input required id="new-p-price" type="number" placeholder="कीमत (₹)" class="border rounded-lg px-3 py-2">
+          <input required id="new-p-weight" type="number" step="0.1" value="1.0" placeholder="वजन (kg)" class="border rounded-lg px-3 py-2">
+          <input id="new-p-img" type="url" placeholder="फोटो URL (Optional)" class="border rounded-lg px-3 py-2">
+          <button type="submit" class="bg-rose-800 hover:bg-rose-900 text-white rounded-lg px-4 py-2 font-semibold">जोड़ें</button>
+        </form>
+        <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></div>
+      </div>
+
+      <!-- ORDERS MANAGEMENT -->
+      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-x-auto">
+        <div class="p-4 border-b flex justify-between items-center">
+          <h3 class="font-bold text-rose-950">ऑर्डर एवं PS Courier डिस्पैच</h3>
+          <span class="text-xs bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">PS Courier (₹100/kg)</span>
+        </div>
+        <table class="w-full text-sm text-left">
+          <thead class="bg-amber-50 text-stone-700">
+            <tr>
+              <th class="p-3">Order ID</th>
+              <th class="p-3">ग्राहक</th>
+              <th class="p-3">प्रोडक्ट</th>
+              <th class="p-3">राशि</th>
+              <th class="p-3">पेमेंट</th>
+              <th class="p-3">कूरियर / AWB</th>
+              <th class="p-3">एक्शन</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-body" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- THERMAL LABEL MODAL (4x6) -->
+  <div id="label-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <div id="thermal-label" class="border-2 border-black p-4 bg-white text-black text-xs space-y-2">
+        <div class="flex justify-between items-center border-b-2 border-black pb-2">
+          <div>
+            <p class="font-bold text-base">PS COURIER</p>
+            <p>pscourier.in</p>
+          </div>
+          <span class="bg-black text-white px-2 py-0.5 font-bold">PREPAID</span>
+        </div>
+        <div class="border-b border-black pb-2">
+          <p class="font-bold">TO:</p>
+          <p id="lbl-name" class="font-bold text-sm"></p>
+          <p id="lbl-addr"></p>
+          <p id="lbl-phone" class="font-semibold"></p>
+        </div>
+        <div class="border-b border-black pb-2">
+          <p><span class="font-bold">AWB:</span> <span id="lbl-awb" class="font-mono"></span></p>
+          <p><span class="font-bold">Order ID:</span> <span id="lbl-oid"></span></p>
+          <p><span class="font-bold">Item:</span> <span id="lbl-item"></span></p>
+          <p><span class="font-bold">Weight:</span> <span id="lbl-weight"></span> kg</p>
+        </div>
+        <div>
+          <p class="font-bold">FROM:</p>
+          <p>Pawan Shree Collection (पवन श्री कलेक्शन)</p>
+          <p>Main Bazaar, Peepaliya Kalan, Pali (306307)</p>
+          <p>Ph: 9001495411</p>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button onclick="window.print()" class="flex-1 bg-rose-800 text-white py-2 rounded-lg text-sm font-semibold">Print 4x6 Label</button>
+        <button onclick="closeModal('label-modal')" class="flex-1 border py-2 rounded-lg text-sm">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PRODUCTS = [
+      { id: 'P101', name: 'रानी पिंक राजपूती पोशाक (Gota Patti)', price: 2499, weight: 1.0, img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80' },
+      { id: 'P102', name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी', price: 1599, weight: 0.7, img: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=600&q=80' },
+      { id: 'P103', name: 'गजरी रंग लहंगा सेट (Pure Cotton)', price: 1899, weight: 0.9, img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('ps_products')) || DEFAULT_PRODUCTS;
+    let orders = JSON.parse(localStorage.getItem('ps_orders')) || [];
+
+    function checkAuth() {
+      const adminData = JSON.parse(sessionStorage.getItem('ps_admin_session') || 'null');
+      if (adminData && adminData.verified) {
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('admin-box').classList.remove('hidden');
+        document.getElementById('logout-btn').classList.remove('hidden');
+        const welcome = document.getElementById('admin-welcome');
+        welcome.textContent = `Logged in: ${adminData.name} (${adminData.phone})`;
+        welcome.classList.remove('hidden');
+        renderAdmin();
+      } else {
+        document.getElementById('login-box').classList.remove('hidden');
+        document.getElementById('admin-box').classList.add('hidden');
+        document.getElementById('logout-btn').classList.add('hidden');
+        document.getElementById('admin-welcome').classList.add('hidden');
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+
+      const name = document.getElementById('admin-name').value.trim();
+      const phone = document.getElementById('admin-phone').value.trim();
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          errBox.textContent = data.message || 'गलत पासवर्ड! कृपया सही पासवर्ड डालें।';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        sessionStorage.setItem('ps_admin_session', JSON.stringify({ name, phone, email, verified: true }));
+        checkAuth();
+      } catch (err) {
+        errBox.textContent = 'सर्वर से कनेक्ट नहीं हो पाया। कृपया दोबारा कोशिश करें।';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('ps_admin_session');
+      checkAuth();
+    }
+
+    function renderAdmin() {
+      orders = JSON.parse(localStorage.getItem('ps_orders')) || [];
+      document.getElementById('stat-orders').textContent = orders.length;
+      document.getElementById('stat-revenue').textContent = '₹' + orders.reduce((s, o) => s + o.amount, 0);
+      document.getElementById('stat-dispatched').textContent = orders.filter(o => o.awb).length;
+
+      const prodList = document.getElementById('admin-products-list');
+      prodList.innerHTML = products.map(p => `
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
+          <span><strong>${p.name}</strong> — ₹${p.price} (${p.weight}kg)</span>
+          <button onclick="deleteProduct('${p.id}')" class="text-red-600 font-semibold text-xs">डिलीट</button>
+        </div>
+      `).join('');
+
+      const body = document.getElementById('admin-orders-body');
+      if (!orders.length) {
+        body.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-stone-500">अभी कोई ऑर्डर नहीं आया है।</td></tr>';
+        return;
+      }
+      body.innerHTML = orders.map(o => `
+        <tr class="hover:bg-amber-50/40">
+          <td class="p-3 font-mono font-semibold">${o.orderId}</td>
+          <td class="p-3">${o.customerName}<br><span class="text-xs text-stone-500">${o.city} - ${o.pincode}</span></td>
+          <td class="p-3">${o.productName}</td>
+          <td class="p-3 font-bold">₹${o.amount}</td>
+          <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs">${o.paymentStatus}</span></td>
+          <td class="p-3">${o.awb ? `<span class="font-mono text-xs">${o.awb}</span>` : '<span class="text-xs text-amber-700">Pending</span>'}</td>
+          <td class="p-3">
+            ${o.awb
+              ? `<button onclick="showLabel('${o.orderId}')" class="bg-stone-800 text-white px-2.5 py-1 rounded text-xs">Print Label</button>`
+              : `<button onclick="dispatchPS('${o.orderId}')" class="bg-rose-800 text-white px-2.5 py-1 rounded text-xs">Book PS Courier</button>`}
+          </td>
+        </tr>`).join('');
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      const id = 'P' + Math.floor(100 + Math.random() * 900);
+      products.unshift({
+        id,
+        name: document.getElementById('new-p-name').value.trim(),
+        price: Number(document.getElementById('new-p-price').value),
+        weight: Number(document.getElementById('new-p-weight').value) || 1.0,
+        img: document.getElementById('new-p-img').value.trim() || 'https://placehold.co/600x700/9f1239/ffffff?text=Pawan+Shree'
+      });
+      localStorage.setItem('ps_products', JSON.stringify(products));
+      renderAdmin();
+      e.target.reset();
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem('ps_products', JSON.stringify(products));
+      renderAdmin();
+    }
+
+    function simulateIgPost() {
+      const id = 'P' + Math.floor(100 + Math.random() * 900);
+      products.unshift({
+        id,
+        name: `मेहंदी ग्रीन राजपूती सूट (${id})`,
+        price: 1750,
+        weight: 0.8,
+        img: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=600&q=80'
+      });
+      localStorage.setItem('ps_products', JSON.stringify(products));
+      renderAdmin();
+    }
+
+    async function dispatchPS(orderId) {
+      const o = orders.find(x => x.orderId === orderId);
+      if (!o) return;
+      let awb = 'PSC' + Math.floor(10000000 + Math.random() * 90000000);
+      try {
+        const res = await fetch('/api/ps-courier/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(o)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.awb) awb = data.awb;
+        }
+      } catch (_) {}
+      o.awb = awb;
+      o.courierStatus = 'Dispatched via PS Courier';
+      localStorage.setItem('ps_orders', JSON.stringify(orders));
+      renderAdmin();
+      showLabel(orderId);
+    }
+
+    function showLabel(orderId) {
+      const o = orders.find(x => x.orderId === orderId);
+      if (!o) return;
+      document.getElementById('lbl-name').textContent = o.customerName;
+      document.getElementById('lbl-addr').textContent = `${o.address}, ${o.city} - ${o.pincode}`;
+      document.getElementById('lbl-phone').textContent = `Ph: ${o.customerPhone}`;
+      document.getElementById('lbl-awb').textContent = o.awb;
+      document.getElementById('lbl-oid').textContent = o.orderId;
+      document.getElementById('lbl-item').textContent = o.productName;
+      document.getElementById('lbl-weight').textContent = o.weight;
+      document.getElementById('label-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
