@@ -1,6 +1,6 @@
 {
   "name": "pawan-shree-collection",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "description": "Pawan Shree Collection storefront and token-protected admin panel",
   "main": "server.js",
   "scripts": {

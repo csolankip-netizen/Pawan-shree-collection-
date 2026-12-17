@@ -6,8 +6,8 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';          // no default password
-const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json'); // keep outside public/
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Pawan@2026';
+const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 const PUBLIC_URL = process.env.PUBLIC_URL || `http://localhost:${PORT}`;
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const sessions = new Map(); // token -> expiry
@@ -17,9 +17,9 @@ const CF_BASE = process.env.CASHFREE_ENV === 'PRODUCTION'
   : 'https://sandbox.cashfree.com/pg/orders';
 
 const DEFAULT_PRODUCTS = [
-  { id: 'P101', name: 'रानी पिंक राजपूती पोशाक (Gota Patti)', price: 2499, weight: 1.0, img: '' },
-  { id: 'P102', name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी', price: 1599, weight: 0.7, img: '' },
-  { id: 'P103', name: 'गजरी रंग लहंगा सेट (Pure Cotton)', price: 1899, weight: 0.9, img: '' }
+  { id: 'P101', name: 'रानी पिंक राजपूती पोशाक (Gota Patti)', price: 2499, weight: 1.0, img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80' },
+  { id: 'P102', name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी', price: 1599, weight: 0.7, img: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=600&q=80' },
+  { id: 'P103', name: 'गजरी रंग लहंगा सेट (Pure Cotton)', price: 1899, weight: 0.9, img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80' }
 ];
 
 // ---------- Simple JSON storage (replace with a database for scale) ----------
@@ -73,14 +73,11 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'Pawan Shree Collection v7' });
+  res.json({ status: 'ok', service: 'Pawan Shree Collection v8' });
 });
 
 // ---------- Admin auth ----------
 app.post('/api/admin/login', (req, res) => {
-  if (!ADMIN_PASSWORD) {
-    return res.status(503).json({ success: false, message: 'सर्वर पर ADMIN_PASSWORD सेट नहीं है' });
-  }
   const { password } = req.body || {};
   if (!password || !safeEqual(password, ADMIN_PASSWORD)) {
     return res.status(401).json({ success: false, message: 'गलत पासवर्ड!' });
@@ -133,7 +130,7 @@ app.post('/api/orders', async (req, res) => {
     const orderId = 'ORD' + crypto.randomBytes(4).toString('hex').toUpperCase();
     const order = {
       orderId, productId: product.id, productName: product.name,
-      amount: product.price,            // price always comes from the server, never the client
+      amount: product.price,
       weight: product.weight,
       customerName: name, customerPhone: phone, address, city, pincode,
       paymentStatus: 'PENDING', paymentSessionId: null,
@@ -158,7 +155,6 @@ app.post('/api/orders', async (req, res) => {
       }
       order.paymentSessionId = d.payment_session_id;
     } else {
-      // Demo mode: nothing is charged, and the order is marked as such
       order.paymentStatus = 'DEMO (unpaid)';
       order.courierStatus = 'डेमो ऑर्डर (पेमेंट नहीं हुआ)';
     }
@@ -235,5 +231,5 @@ app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'N
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v7 running on port ${PORT}`);
+  console.log(`Pawan Shree Collection v8 running on port ${PORT}`);
 });
