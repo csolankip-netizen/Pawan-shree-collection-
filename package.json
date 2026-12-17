@@ -1,7 +1,7 @@
 {
   "name": "pawan-shree-collection",
-  "version": "10.4.0",
-  "description": "Pawan Shree Collection v10.4 with Product Categories, Separate Category Views/Links, Admin Product Edit, Customer Mobile+Password Login, Neon PostgreSQL, Cashfree & PS Courier API",
+  "version": "10.5.0",
+  "description": "Pawan Shree Collection v10.5 Full Upgrade (Storefront + Policies + Search/Sort + Product Details + WhatsApp + Upgraded Admin Panel + Stock Toggle + CSV Export + Store Settings + Categories + Neon PostgreSQL + Cashfree + PS Courier API)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

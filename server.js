@@ -22,8 +22,8 @@ function normalizeCategory(cat) {
   return VALID_CATEGORIES.includes(c) ? c : 'poshak';
 }
 
-const sessions = new Map(); // admin token -> { exp }
-const customerSessions = new Map(); // customer token -> { phone, exp }
+const sessions = new Map();
+const customerSessions = new Map();
 const bookingInFlight = new Set();
 const pinCache = new Map();
 
@@ -63,30 +63,77 @@ const KESARIYA_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
   </svg>`
 );
 
+const DEFAULT_SETTINGS = {
+  bannerText: 'FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी',
+  instagramEmbed: ''
+};
+
 const DEFAULT_PRODUCTS = [
-  { id: 'P101', name: 'रानी पिंक राजपूती पोशाक (Gota Patti)', category: 'poshak', price: 2499, weight: 1.0, img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80' },
-  { id: 'P102', name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी', category: 'suit', price: 1599, weight: 0.7, img: KESARIYA_SVG },
-  { id: 'P103', name: 'गजरी रंग लहंगा सेट (Pure Cotton)', category: 'lehenga', price: 1899, weight: 0.9, img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80' }
+  {
+    id: 'P101',
+    name: 'रानी पिंक राजपूती पोशाक (Gota Patti)',
+    category: 'poshak',
+    mrp: 2999,
+    price: 2499,
+    weight: 1.0,
+    inStock: true,
+    description: 'प्रीमियम फैब्रिक में हाथ से किया गया गोटा पट्टी वर्क। शादी एवं त्योहारों के लिए शानदार राजपूती पोशाक।',
+    img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80'
+  },
+  {
+    id: 'P102',
+    name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी',
+    category: 'suit',
+    mrp: 1999,
+    price: 1599,
+    weight: 0.7,
+    inStock: true,
+    description: 'प्योर कॉटन और आरामदायक फिटिंग। डेली वियर व पूजा-पाठ के लिए बेस्ट।',
+    img: KESARIYA_SVG
+  },
+  {
+    id: 'P103',
+    name: 'गजरी रंग लहंगा सेट (Pure Cotton)',
+    category: 'lehenga',
+    mrp: 2299,
+    price: 1899,
+    weight: 0.9,
+    inStock: true,
+    description: 'गजरी शेड में हल्का और आकर्षक लहंगा सेट, ब्लाउज पीस और ओढ़नी सहित।',
+    img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80'
+  }
 ];
 
 // ---------- Storage ----------
 const pool = DATABASE_URL ? new Pool({ connectionString: DATABASE_URL, ssl: { rejectUnauthorized: false } }) : null;
 let dbReady = false;
 
-function ensureProductCategories(products) {
-  return products.map(p => ({ ...p, category: normalizeCategory(p.category) }));
+function ensureProducts(products) {
+  return products.map(p => ({
+    ...p,
+    category: normalizeCategory(p.category),
+    inStock: p.inStock !== false,
+    mrp: Number(p.mrp) || 0,
+    description: String(p.description || '').trim()
+  }));
 }
 
 function loadFileDb() {
   try {
     const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     return {
-      products: Array.isArray(d.products) ? ensureProductCategories(d.products) : DEFAULT_PRODUCTS.map(p => ({ ...p })),
+      products: Array.isArray(d.products) ? ensureProducts(d.products) : DEFAULT_PRODUCTS.map(p => ({ ...p })),
       orders: Array.isArray(d.orders) ? d.orders : [],
-      customers: Array.isArray(d.customers) ? d.customers : []
+      customers: Array.isArray(d.customers) ? d.customers : [],
+      settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }
     };
   } catch {
-    return { products: DEFAULT_PRODUCTS.map(p => ({ ...p })), orders: [], customers: [] };
+    return {
+      products: DEFAULT_PRODUCTS.map(p => ({ ...p })),
+      orders: [],
+      customers: [],
+      settings: { ...DEFAULT_SETTINGS }
+    };
   }
 }
 
@@ -99,9 +146,10 @@ async function initPostgres() {
     const res = await pool.query(`SELECT value FROM ps_store_kv WHERE key = 'store_data'`);
     if (res.rows.length > 0 && res.rows[0].value) {
       const d = res.rows[0].value;
-      if (Array.isArray(d.products)) db.products = ensureProductCategories(d.products);
+      if (Array.isArray(d.products)) db.products = ensureProducts(d.products);
       if (Array.isArray(d.orders)) db.orders = d.orders;
       if (Array.isArray(d.customers)) db.customers = d.customers;
+      if (d.settings && typeof d.settings === 'object') db.settings = { ...DEFAULT_SETTINGS, ...d.settings };
     } else {
       await pool.query(
         `INSERT INTO ps_store_kv (key, value, updated_at) VALUES ('store_data', $1::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
@@ -443,7 +491,7 @@ app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
-    service: 'Pawan Shree Collection v10.4',
+    service: 'Pawan Shree Collection v10.5',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
     categories: VALID_CATEGORIES,
@@ -451,6 +499,12 @@ app.get('/api/health', (req, res) => {
     psCourierConfigured: psCourierReady(),
     psCourierAutoBook: PS_AUTO_BOOK
   });
+});
+
+// Public Store Settings (Banner + Instagram Embed)
+app.get('/api/settings', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(db.settings || DEFAULT_SETTINGS);
 });
 
 app.get('/api/pincode/:pin', async (req, res) => {
@@ -524,7 +578,7 @@ app.post('/api/customer/logout', (req, res) => {
   res.json({ success: true });
 });
 
-// ---------- Admin Auth ----------
+// ---------- Admin Auth & Settings ----------
 app.post('/api/admin/login', (req, res) => {
   const { password } = req.body || {};
   if (!password || !safeEqual(String(password).trim(), ADMIN_PASSWORD)) {
@@ -539,6 +593,16 @@ app.post('/api/admin/logout', requireAdmin, (req, res) => {
   const token = (req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   sessions.delete(token);
   res.json({ success: true });
+});
+
+app.put('/api/admin/settings', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  db.settings = {
+    bannerText: String(b.bannerText ?? db.settings.bannerText ?? DEFAULT_SETTINGS.bannerText).trim().slice(0, 160),
+    instagramEmbed: String(b.instagramEmbed ?? db.settings.instagramEmbed ?? '').trim().slice(0, 4000)
+  };
+  save();
+  res.json({ success: true, settings: db.settings });
 });
 
 app.get('/api/admin/status', requireAdmin, async (req, res) => {
@@ -578,27 +642,35 @@ app.get('/api/admin/customers', requireAdmin, (req, res) => {
   res.json(enriched);
 });
 
-// ---------- Products (with Category Filter + Admin Edit) ----------
+// ---------- Products (Category, MRP, Description, Stock Toggle, Edit) ----------
 app.get('/api/products', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const cat = String(req.query.category || '').trim().toLowerCase();
+  let list = db.products;
   if (cat && cat !== 'all' && VALID_CATEGORIES.includes(cat)) {
-    return res.json(db.products.filter(p => normalizeCategory(p.category) === cat));
+    list = list.filter(p => normalizeCategory(p.category) === cat);
   }
-  res.json(db.products);
+  res.json(list);
 });
 
 app.post('/api/admin/products', requireAdmin, (req, res) => {
   const b = req.body || {};
   const name = String(b.name || '').trim().slice(0, 80);
   const category = normalizeCategory(b.category);
+  const mrp = Number(b.mrp) || 0;
   const price = Number(b.price);
   const weight = Number(b.weight) || 1.0;
+  const description = String(b.description || '').trim().slice(0, 400);
+  const inStock = b.inStock !== false;
   const img = typeof b.img === 'string' ? b.img : '';
   if (name.length < 2 || !Number.isFinite(price) || price <= 0 || !Number.isFinite(weight) || weight <= 0 || weight > 50) {
     return res.status(400).json({ success: false, message: 'सही नाम, कीमत (₹1+) और वजन (0.1–50 kg) डालें' });
   }
-  const product = { id: 'P' + crypto.randomBytes(3).toString('hex').toUpperCase(), name, category, price: Math.round(price), weight: Number(weight.toFixed(2)), img };
+  const product = {
+    id: 'P' + crypto.randomBytes(3).toString('hex').toUpperCase(),
+    name, category, mrp: mrp > price ? Math.round(mrp) : 0, price: Math.round(price),
+    weight: Number(weight.toFixed(2)), description, inStock, img
+  };
   db.products.unshift(product);
   save();
   res.json({ success: true, product });
@@ -608,17 +680,28 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   const p = db.products.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false, message: 'प्रोडक्ट नहीं मिला' });
   const b = req.body || {};
-  const name = String(b.name ?? p.name).trim().slice(0, 80);
-  const category = normalizeCategory(b.category ?? p.category);
-  const price = Number(b.price ?? p.price);
-  const weight = Number(b.weight ?? p.weight);
-  if (name.length < 2 || !Number.isFinite(price) || price <= 0 || !Number.isFinite(weight) || weight <= 0 || weight > 50) {
-    return res.status(400).json({ success: false, message: 'सही नाम, कीमत (₹1+) और वजन (0.1–50 kg) डालें' });
+  if (b.name !== undefined) {
+    const name = String(b.name).trim().slice(0, 80);
+    if (name.length < 2) return res.status(400).json({ success: false, message: 'नाम कम से कम 2 अक्षर का हो' });
+    p.name = name;
   }
-  p.name = name;
-  p.category = category;
-  p.price = Math.round(price);
-  p.weight = Number(weight.toFixed(2));
+  if (b.category !== undefined) p.category = normalizeCategory(b.category);
+  if (b.price !== undefined) {
+    const price = Number(b.price);
+    if (!Number.isFinite(price) || price <= 0) return res.status(400).json({ success: false, message: 'सही कीमत डालें' });
+    p.price = Math.round(price);
+  }
+  if (b.mrp !== undefined) {
+    const mrp = Number(b.mrp) || 0;
+    p.mrp = mrp > p.price ? Math.round(mrp) : 0;
+  }
+  if (b.weight !== undefined) {
+    const weight = Number(b.weight);
+    if (!Number.isFinite(weight) || weight <= 0 || weight > 50) return res.status(400).json({ success: false, message: 'सही वजन डालें' });
+    p.weight = Number(weight.toFixed(2));
+  }
+  if (b.description !== undefined) p.description = String(b.description || '').trim().slice(0, 400);
+  if (b.inStock !== undefined) p.inStock = Boolean(b.inStock);
   if (typeof b.img === 'string' && b.img.trim()) p.img = b.img;
   save();
   res.json({ success: true, product: p });
@@ -636,6 +719,7 @@ app.post('/api/orders', async (req, res) => {
     const b = req.body || {};
     const product = db.products.find(p => p.id === b.productId);
     if (!product) return res.status(400).json({ success: false, message: 'प्रोडक्ट नहीं मिला' });
+    if (product.inStock === false) return res.status(400).json({ success: false, message: 'यह आइटम अभी स्टॉक में नहीं है (Out of Stock)।' });
 
     const name = String(b.customerName || '').trim().slice(0, 80);
     const phone = String(b.customerPhone || '').replace(/\D/g, '');
@@ -811,6 +895,6 @@ app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'A
 app.get('*', (req, res) => sendHtml(res, 'index.html', 'index.html not found.'));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v10.4 running on port ${PORT}`);
-  console.log(`Storage: ${DATABASE_URL ? 'Neon PostgreSQL' : 'data.json'} | Auth: PHONE_PASSWORD | Categories: ${VALID_CATEGORIES.join(',')}`);
+  console.log(`Pawan Shree Collection v10.5 running on port ${PORT}`);
+  console.log(`Storage: ${DATABASE_URL ? 'Neon PostgreSQL' : 'data.json'} | Auth: PHONE_PASSWORD`);
 });
