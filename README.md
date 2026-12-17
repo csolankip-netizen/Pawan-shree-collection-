@@ -1,26 +1,20 @@
-# Pawan Shree Collection — E-Commerce Storefront & Backend
+# Pawan Shree Collection — E-Commerce Storefront & Backend (v2)
 
-Complete web application for **Pawan Shree Collection (पवन श्री कलेक्शन)** with:
-- Instagram post sync simulation & product catalog
-- **Cashfree Payment Gateway** (Prepaid checkout)
-- **PS Courier** (`pscourier.in` / `ps-courier.onrender.com`) parcel booking, weight-based pricing (`₹100/kg`), and 4x6 thermal label generator
-- Admin Dashboard & Live Order Tracking
+Complete web application for **Pawan Shree Collection (पवन श्री कलेक्शन)**:
+- Storefront with Instagram Post Sync simulation
+- Admin Panel to add/delete products, view revenue, and manage orders
+- Cashfree Payment Gateway backend route (auto-fallback to Demo mode until keys are added)
+- PS Courier integration (₹100/kg weight-based shipping) & 4x6 thermal label print
+- Order tracking by Order ID or AWB
 
-## Folder Structure
-- `public/index.html` — Complete frontend storefront & admin panel
-- `server.js` — Node.js / Express backend for Cashfree & PS Courier APIs
+## Files Included
+- `public/index.html` — Complete frontend storefront, order tracker & admin panel
+- `server.js` — Express server (works whether `index.html` is in `public/` or root)
 - `package.json` — Dependencies & start script
-- `.env.example` — Environment variable template
+- `.env.example` — Environment variables template
+- `.gitignore` — Git ignore rules
+- `README.md` — Setup guide
 
-## Deploy on Render (Web Service)
-1. Upload all files to a GitHub repository.
-2. On Render, click **New +** > **Web Service** and connect your GitHub repo.
-3. Settings:
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm start`
-4. Add Environment Variables from `.env.example`:
-   - `CASHFREE_ENV` (`SANDBOX` or `PRODUCTION`)
-   - `CASHFREE_APP_ID`
-   - `CASHFREE_SECRET_KEY`
-   - `PS_COURIER_API_URL`
-   - `PS_COURIER_API_KEY`
+## Render Web Service Settings
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
