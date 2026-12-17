@@ -12,7 +12,7 @@
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v11.3</h1>
+      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v11.5</h1>
       <div class="flex items-center gap-2">
         <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
         <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 px-3 py-1.5 rounded-lg">लॉग आउट</button>
@@ -39,13 +39,31 @@
         <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">PS Courier वॉलेट / DB</p><p id="stat-wallet" class="text-lg font-bold">—</p><p id="stat-api-badge" class="text-[11px] text-stone-500"></p></div>
       </div>
 
-      <!-- Store Settings -->
+      <!-- Store Settings (Banner Text + Photo/Video + Instagram Embed Code) -->
       <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-3">
-        <h3 class="font-bold text-rose-950">स्टोर सेटिंग्स (बैनर &amp; Instagram फीड)</h3>
+        <h3 class="font-bold text-rose-950">स्टोर सेटिंग्स (बैनर Photo/Video &amp; Instagram फीड)</h3>
         <form id="settings-form" class="space-y-3 text-sm">
           <div>
             <label class="text-xs font-semibold text-stone-600">टॉप ऑफर बैनर टेक्स्ट</label>
             <input id="set-banner" type="text" maxlength="160" class="w-full border rounded-lg px-3 py-2 mt-1">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-stone-600">बैनर मीडिया प्रकार</label>
+              <select id="set-media-type" class="w-full border rounded-lg px-3 py-2 mt-1 bg-white">
+                <option value="none">सिर्फ टेक्स्ट</option>
+                <option value="image">बैनर फोटो (Image)</option>
+                <option value="video">बैनर वीडियो (Video URL)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-xs font-semibold text-stone-600">बैनर फोटो/वीडियो URL (Direct .mp4, YouTube या Image URL)</label>
+              <input id="set-media-url" type="text" placeholder="https://... (या नीचे से फोटो अपलोड करें)" class="w-full border rounded-lg px-3 py-2 mt-1">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600">या बैनर फोटो सीधे अपलोड करें (optional)</label>
+            <input id="set-banner-file" type="file" accept="image/*" class="w-full border rounded-lg px-2 py-1.5 text-xs bg-amber-50/50 mt-1">
           </div>
           <div>
             <label class="text-xs font-semibold text-stone-600">Instagram Widget Embed Code (Elfsight / SnapWidget)</label>
@@ -57,7 +75,7 @@
 
       <!-- Product Management -->
       <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-4">
-        <h3 class="font-bold text-rose-950">प्रोडक्ट्स मैनेजमेंट (कैटेगरी, MRP, विवरण &amp; स्टॉक)</h3>
+        <h3 class="font-bold text-rose-950">प्रोडक्ट्स मैनेजमेंट (कैटेगरी, MRP, वीडियो URL &amp; स्टॉक)</h3>
         <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-sm items-center">
           <input required id="p-name" placeholder="प्रोडक्ट का नाम" maxlength="80" class="border rounded-lg px-3 py-2 lg:col-span-2">
           <select id="p-cat" class="border rounded-lg px-3 py-2 bg-white">
@@ -70,7 +88,8 @@
           <input id="p-mrp" type="number" min="0" placeholder="MRP ₹ (वैकल्पिक)" class="border rounded-lg px-3 py-2">
           <input required id="p-price" type="number" min="1" placeholder="ऑफर कीमत ₹" class="border rounded-lg px-3 py-2">
           <input required id="p-weight" type="number" step="0.1" min="0.1" max="50" value="1.0" placeholder="वजन kg" class="border rounded-lg px-3 py-2">
-          <textarea id="p-desc" rows="1" placeholder="विवरण (कपड़ा, वर्क, साइज...)" class="border rounded-lg px-3 py-2 sm:col-span-2 lg:col-span-4"></textarea>
+          <textarea id="p-desc" rows="1" placeholder="विवरण (कपड़ा, वर्क, कलर, साइज...)" class="border rounded-lg px-3 py-2 sm:col-span-2 lg:col-span-3"></textarea>
+          <input id="p-video" type="text" placeholder="Video URL (.mp4 / YouTube - वैकल्पिक)" class="border rounded-lg px-3 py-2 lg:col-span-1">
           <input id="p-img-file" type="file" accept="image/*" class="border rounded-lg px-2 py-1.5 text-xs bg-amber-50/50">
           <button type="submit" id="add-p-btn" class="bg-rose-800 hover:bg-rose-900 text-white rounded-lg px-4 py-2 font-semibold">जोड़ें</button>
         </form>
@@ -151,6 +170,7 @@
           <input required id="edit-weight" type="number" step="0.1" min="0.1" max="50" placeholder="वजन kg" class="w-full border rounded-lg px-3 py-2">
         </div>
         <textarea id="edit-desc" rows="2" placeholder="विवरण (कपड़ा, वर्क, साइज...)" class="w-full border rounded-lg px-3 py-2"></textarea>
+        <input id="edit-video" type="text" placeholder="Video URL (.mp4 / YouTube - वैकल्पिक)" class="w-full border rounded-lg px-3 py-2">
         <label class="flex items-center gap-2 text-xs font-semibold">
           <input id="edit-instock" type="checkbox" checked> इन स्टॉक (In Stock)
         </label>
@@ -167,7 +187,6 @@
 
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
 
-    // Pure Black & White 4x6 Thermal Label (PS360 Barcodes + B&W Logo + Grayscale High-Contrast Dress Photo)
     function openParcelLabel(orderId) {
       const o = orders.find(x => x.orderId === orderId);
       if (!o) return;
@@ -179,138 +198,40 @@
       const coidCode = String(o.orderId || 'PS000').trim();
       const weightKg = Number(o.weight) || 1;
       const weightG = Math.round(weightKg * 1000);
-
-      // Pure monochrome high-contrast logo (white bg, thick black border, bold black text)
       const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 80 80">
         <rect x="2" y="2" width="76" height="76" rx="12" fill="#fff" stroke="#000" stroke-width="5"/>
         <rect x="8" y="8" width="64" height="64" rx="7" fill="none" stroke="#000" stroke-width="2"/>
         <text x="40" y="46" text-anchor="middle" fill="#000" font-family="Georgia, serif" font-size="31" font-weight="bold">PS</text>
         <text x="40" y="63" text-anchor="middle" fill="#000" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" letter-spacing="0.8">COLLECTION</text>
       </svg>`;
-
       const w = window.open('', '_blank', 'width=460,height=760');
       if (!w) { alert('कृपया Pop-up allow करें ताकि Label खुल सके।'); return; }
-      w.document.write(`<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="UTF-8" />
-  <title>Label ${esc(awbCode)} - Pawan Shree Collection</title>
-  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
-  <style>
-    @page { size: 4in 6in; margin: 0.1in; }
-    * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #000; }
-    body { margin: 0; padding: 10px; background: #fff; display: flex; flex-direction: column; align-items: center; }
-    .label { width: 3.8in; min-height: 5.7in; background: #fff; border: 2px solid #000; display: flex; flex-direction: column; justify-content: space-between; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1.5px solid #000; font-size: 11px; font-weight: bold; }
-    .pay-tag { border: 2px solid #000; padding: 1px 6px; font-weight: 900; background: ${isCod ? '#000' : '#fff'}; color: ${isCod ? '#fff' : '#000'}; }
-    .bc-wrap { text-align: center; padding: 4px 6px 2px; background: #fff; }
-    .bc-wrap svg { max-width: 100%; height: 54px; }
-    .awb-meta { display: flex; justify-content: space-between; align-items: center; padding: 2px 10px 6px; font-size: 11px; font-weight: bold; }
-    .ps360 { background: #000; color: #fff; text-align: center; font-size: 24px; font-weight: 900; letter-spacing: 2px; padding: 4px 0; }
-    .seller-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1.5px solid #000; font-size: 10.5px; line-height: 1.3; }
-    .cust-box { padding: 7px 8px; border-bottom: 1.5px solid #000; font-size: 11px; line-height: 1.35; }
-    .prod-box { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-bottom: 1.5px solid #000; font-size: 10.5px; }
-    .dress-img { width: 72px; height: 86px; object-fit: cover; border: 1.5px solid #000; flex-shrink: 0; filter: grayscale(100%) contrast(1.25); }
-    .foot { padding: 4px 8px 6px; font-size: 9px; text-align: center; line-height: 1.3; border-top: 1.5px solid #000; }
-    .no-print { margin-top: 10px; display: flex; gap: 8px; }
-    .btn { padding: 8px 16px; background: #000; color: #fff; border: 1.5px solid #000; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
-    .btn-outline { background: #fff; color: #000; }
-    @media print {
-      body { padding: 0; }
-      .no-print { display: none; }
-      .label { width: 100%; border: 2px solid #000; }
-      .ps360, .pay-tag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    }
-  </style>
-</head>
-<body>
-  <div class="label">
-    <div>
-      <div class="top-bar">
-        <span>PS Courier</span>
-        <span class="pay-tag">${esc(payText)}</span>
-        <span>Pawan shree</span>
-      </div>
-
-      <div class="bc-wrap">
-        <svg id="awb-barcode"></svg>
-      </div>
-      <div class="awb-meta">
-        <span>#Box: 1</span>
-        <span style="font-size:13px; font-family:monospace;">${esc(awbCode)}</span>
-        <span>${weightG}g (${weightKg}kg)</span>
-      </div>
-
-      <div class="ps360">PS360</div>
-
-      <div class="seller-row">
-        <div>${logoSvg}</div>
-        <div>
-          <strong>Pawan Shree Collection (पवन श्री कलेक्शन)</strong><br>
-          Monika Saree Center, Main Bazaar<br>
-          Peepaliya Kalan, Pali (Raj.) - <strong>306307</strong> | Ph: 9001495411
-        </div>
-      </div>
-
-      <div class="cust-box">
-        <div style="font-size:9px; font-weight:bold;">CUSTOMER (SHIP TO):</div>
-        <div style="font-size:13px; font-weight:bold;">${esc(o.customerName)}</div>
-        <div>${esc(o.address)}</div>
-        <div>${esc(o.city)}, ${esc(o.state)}</div>
-        <div><strong>Phone:</strong> ${esc(o.customerPhone)} &nbsp;|&nbsp; <strong>PIN: ${esc(o.pincode)}</strong></div>
-      </div>
-
-      <div class="prod-box">
-        ${dressImg ? `<img class="dress-img" src="${esc(dressImg)}" alt="Dress" />` : `<div class="dress-img" style="display:flex;align-items:center;justify-content:center;font-size:9px;">No Photo</div>`}
-        <div style="flex:1; min-width:0;">
-          <div style="font-weight:bold; font-size:11.5px;">${esc(o.productName)}</div>
-          <div style="margin-top:3px;"><strong>COID:</strong> ${esc(coidCode)} &nbsp;|&nbsp; <strong>Qty:</strong> 1</div>
-          <div><strong>Weight:</strong> ${weightKg} kg &nbsp;|&nbsp; <strong>Value:</strong> ₹${esc(o.amount)}</div>
-        </div>
-      </div>
-
-      <div class="bc-wrap" style="padding-top:6px;">
-        <svg id="coid-barcode" style="height:40px;"></svg>
-        <div style="font-size:10px; font-weight:bold; font-family:monospace; margin-top:1px;">COID: ${esc(coidCode)}</div>
-      </div>
-    </div>
-
-    <div class="foot">
-      <strong>Return Address:</strong> Pawan Shree Collection, Monika Saree Center - 306307<br>
-      <strong>Unboxing Video Mandatory for Exchange/Claim.</strong>
-    </div>
-  </div>
-
-  <div class="no-print">
-    <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
-    <button class="btn btn-outline" onclick="window.close()">बंद करें</button>
-  </div>
-
-  <script>
-    window.addEventListener('load', function() {
-      try {
-        JsBarcode("#awb-barcode", ${JSON.stringify(awbCode)}, {
-          format: "CODE128", lineColor: "#000", width: 2, height: 50, displayValue: false, margin: 4
-        });
-        JsBarcode("#coid-barcode", ${JSON.stringify(coidCode)}, {
-          format: "CODE128", lineColor: "#000", width: 1.8, height: 36, displayValue: false, margin: 2
-        });
-      } catch (e) { console.error(e); }
-    });
-  <\/script>
-</body>
-</html>`);
+      w.document.write(`<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8" /><title>Label ${esc(awbCode)}</title>
+        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
+        <style>@page{size:4in 6in;margin:0.1in;}*{box-sizing:border-box;font-family:Arial,'Noto Sans Devanagari',sans-serif;color:#000;}body{margin:0;padding:10px;background:#fff;display:flex;flex-direction:column;align-items:center;}.label{width:3.8in;min-height:5.7in;background:#fff;border:2px solid #000;display:flex;flex-direction:column;justify-content:space-between;}.top-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1.5px solid #000;font-size:11px;font-weight:bold;}.pay-tag{border:2px solid #000;padding:1px 6px;font-weight:900;background:${isCod ? '#000' : '#fff'};color:${isCod ? '#fff' : '#000'};}.bc-wrap{text-align:center;padding:4px 6px 2px;background:#fff;}.bc-wrap svg{max-width:100%;height:54px;}.awb-meta{display:flex;justify-content:space-between;align-items:center;padding:2px 10px 6px;font-size:11px;font-weight:bold;}.ps360{background:#000;color:#fff;text-align:center;font-size:24px;font-weight:900;letter-spacing:2px;padding:4px 0;}.seller-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1.5px solid #000;font-size:10.5px;line-height:1.3;}.cust-box{padding:7px 8px;border-bottom:1.5px solid #000;font-size:11px;line-height:1.35;}.prod-box{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1.5px solid #000;font-size:10.5px;}.dress-img{width:72px;height:86px;object-fit:cover;border:1.5px solid #000;flex-shrink:0;filter:grayscale(100%) contrast(1.25);}.foot{padding:4px 8px 6px;font-size:9px;text-align:center;line-height:1.3;border-top:1.5px solid #000;}.no-print{margin-top:10px;display:flex;gap:8px;}.btn{padding:8px 16px;background:#000;color:#fff;border:1.5px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px;}@media print{body{padding:0;}.no-print{display:none;}.label{width:100%;border:2px solid #000;}.ps360,.pay-tag{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style>
+        </head><body><div class="label"><div>
+          <div class="top-bar"><span>PS Courier</span><span class="pay-tag">${esc(payText)}</span><span>Pawan shree</span></div>
+          <div class="bc-wrap"><svg id="awb-barcode"></svg></div>
+          <div class="awb-meta"><span>#Box: 1</span><span style="font-size:13px;font-family:monospace;">${esc(awbCode)}</span><span>${weightG}g (${weightKg}kg)</span></div>
+          <div class="ps360">PS360</div>
+          <div class="seller-row"><div>${logoSvg}</div><div><strong>Pawan Shree Collection (पवन श्री कलेक्शन)</strong><br>Monika Saree Center, Main Bazaar<br>Peepaliya Kalan, Pali (Raj.) - <strong>306307</strong> | Ph: 9001495411</div></div>
+          <div class="cust-box"><div style="font-size:9px;font-weight:bold;">CUSTOMER (SHIP TO):</div><div style="font-size:13px;font-weight:bold;">${esc(o.customerName)}</div><div>${esc(o.address)}</div><div>${esc(o.city)}, ${esc(o.state)}</div><div><strong>Phone:</strong> ${esc(o.customerPhone)} &nbsp;|&nbsp; <strong>PIN: ${esc(o.pincode)}</strong></div></div>
+          <div class="prod-box">${dressImg ? `<img class="dress-img" src="${esc(dressImg)}" alt="Dress" />` : `<div class="dress-img" style="display:flex;align-items:center;justify-content:center;font-size:9px;">No Photo</div>`}<div style="flex:1;min-width:0;"><div style="font-weight:bold;font-size:11.5px;">${esc(o.productName)}</div><div style="margin-top:3px;"><strong>COID:</strong> ${esc(coidCode)} &nbsp;|&nbsp; <strong>Qty:</strong> 1</div><div><strong>Weight:</strong> ${weightKg} kg &nbsp;|&nbsp; <strong>Value:</strong> ₹${esc(o.amount)}</div></div></div>
+          <div class="bc-wrap" style="padding-top:6px;"><svg id="coid-barcode" style="height:40px;"></svg><div style="font-size:10px;font-weight:bold;font-family:monospace;margin-top:1px;">COID: ${esc(coidCode)}</div></div>
+        </div><div class="foot"><strong>Return Address:</strong> Pawan Shree Collection, Monika Saree Center - 306307<br><strong>Unboxing Video Mandatory for Exchange/Claim.</strong></div></div>
+        <div class="no-print"><button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button><button class="btn" style="background:#fff;color:#000;" onclick="window.close()">बंद करें</button></div>
+        <script>window.addEventListener('load',function(){try{JsBarcode("#awb-barcode",${JSON.stringify(awbCode)},{format:"CODE128",lineColor:"#000",width:2,height:50,displayValue:false,margin:4});JsBarcode("#coid-barcode",${JSON.stringify(coidCode)},{format:"CODE128",lineColor:"#000",width:1.8,height:36,displayValue:false,margin:2});}catch(e){}});<\/script></body></html>`);
       w.document.close();
     }
 
-    function compressImage(file) {
+    function compressImage(file, maxW = 700) {
       return new Promise((resolve, reject) => {
         if (!file.type || !file.type.startsWith('image/')) return reject(new Error('कृपया केवल फोटो चुनें।'));
         const reader = new FileReader();
         reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
-            const MAX = 700, scale = img.width > MAX ? MAX / img.width : 1;
+            const scale = img.width > maxW ? maxW / img.width : 1;
             const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
             resolve(c.toDataURL('image/jpeg', 0.72));
@@ -340,21 +261,13 @@
 
     document.getElementById('login-form').addEventListener('submit', async e => {
       e.preventDefault();
-      const errEl = document.getElementById('login-error');
-      const btn = document.getElementById('login-btn');
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'लॉगिन हो रहा है...';
+      const errEl = document.getElementById('login-error'), btn = document.getElementById('login-btn');
+      errEl.classList.add('hidden'); btn.disabled = true; btn.textContent = 'लॉगिन हो रहा है...';
       try {
         const d = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('admin-password').value }) });
         token = d.token; sessionStorage.setItem('ps_admin_token', token); showDashboard();
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'लॉगिन करें';
-      }
+      } catch (err) { errEl.textContent = err.message; errEl.classList.remove('hidden'); }
+      finally { btn.disabled = false; btn.textContent = 'लॉगिन करें'; }
     });
     document.getElementById('logout-btn').addEventListener('click', logout);
     document.getElementById('refresh-btn').addEventListener('click', refresh);
@@ -364,13 +277,22 @@
     document.getElementById('settings-form').addEventListener('submit', async e => {
       e.preventDefault();
       try {
+        let bannerMediaType = document.getElementById('set-media-type').value;
+        let bannerMediaUrl = document.getElementById('set-media-url').value.trim();
+        const bFile = document.getElementById('set-banner-file').files[0];
+        if (bFile) {
+          bannerMediaUrl = await compressImage(bFile, 1100);
+          bannerMediaType = 'image';
+        }
         await api('/api/admin/settings', {
           method: 'PUT',
           body: JSON.stringify({
             bannerText: document.getElementById('set-banner').value.trim(),
+            bannerMediaType, bannerMediaUrl,
             instagramEmbed: document.getElementById('set-insta').value.trim()
           })
         });
+        document.getElementById('set-banner-file').value = '';
         alert('स्टोर सेटिंग्स सेव हो गईं!');
       } catch (err) { alert(err.message); }
     });
@@ -413,6 +335,8 @@
         ]);
         products = Array.isArray(p) ? p : []; orders = o; customers = c;
         document.getElementById('set-banner').value = st.bannerText || '';
+        document.getElementById('set-media-type').value = st.bannerMediaType || 'none';
+        document.getElementById('set-media-url').value = st.bannerMediaUrl || '';
         document.getElementById('set-insta').value = st.instagramEmbed || '';
         document.getElementById('stat-orders').textContent = orders.length;
         document.getElementById('stat-revenue').textContent = '₹' + orders.filter(x => x.paymentStatus === 'PAID' || x.paymentStatus === 'COD').reduce((a, b) => a + b.amount, 0);
@@ -434,7 +358,7 @@
         return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 p-2.5 rounded-xl">' +
           '<div class="flex items-center gap-2.5 min-w-0">' +
             '<img src="' + esc(p.img) + '" class="w-12 h-12 rounded-lg object-cover border shrink-0' + (out ? ' opacity-50' : '') + '">' +
-            '<div class="min-w-0"><p class="font-bold truncate">' + esc(p.name) + '</p><p class="text-xs text-stone-600">' + esc(CAT_BADGE[p.category] || 'पोशाक') + ' • ₹' + esc(p.price) + (p.mrp > p.price ? ' (MRP ₹' + p.mrp + ')' : '') + ' • ' + (out ? '<span class="text-red-600 font-bold">Out of Stock</span>' : '<span class="text-emerald-700 font-semibold">In Stock</span>') + '</p></div>' +
+            '<div class="min-w-0"><p class="font-bold truncate">' + esc(p.name) + '</p><p class="text-xs text-stone-600">' + esc(CAT_BADGE[p.category] || 'पोशाक') + ' • ₹' + esc(p.price) + (p.mrp > p.price ? ' (MRP ₹' + p.mrp + ')' : '') + (p.videoUrl ? ' • ▶ Video' : '') + ' • ' + (out ? '<span class="text-red-600 font-bold">Out of Stock</span>' : '<span class="text-emerald-700 font-semibold">In Stock</span>') + '</p></div>' +
           '</div>' +
           '<div class="flex flex-wrap gap-1 shrink-0">' +
             '<button data-toggle="' + esc(p.id) + '" class="bg-stone-700 text-white px-2 py-1 rounded text-[11px] font-semibold">' + (out ? 'Enable' : 'Out') + '</button>' +
@@ -459,6 +383,7 @@
             price: Number(document.getElementById('p-price').value),
             weight: Number(document.getElementById('p-weight').value),
             description: document.getElementById('p-desc').value.trim(),
+            videoUrl: document.getElementById('p-video').value.trim(),
             img
           })
         });
@@ -488,6 +413,7 @@
         document.getElementById('edit-price').value = p.price;
         document.getElementById('edit-weight').value = p.weight;
         document.getElementById('edit-desc').value = p.description || '';
+        document.getElementById('edit-video').value = p.videoUrl || '';
         document.getElementById('edit-instock').checked = p.inStock !== false;
         document.getElementById('edit-img-file').value = '';
         document.getElementById('edit-modal').classList.remove('hidden');
@@ -505,6 +431,7 @@
           price: Number(document.getElementById('edit-price').value),
           weight: Number(document.getElementById('edit-weight').value),
           description: document.getElementById('edit-desc').value.trim(),
+          videoUrl: document.getElementById('edit-video').value.trim(),
           inStock: document.getElementById('edit-instock').checked
         };
         const f = document.getElementById('edit-img-file').files[0];
@@ -554,10 +481,7 @@
 
     document.getElementById('admin-orders-body').addEventListener('click', async e => {
       const labelBtn = e.target.closest('[data-label]');
-      if (labelBtn) {
-        openParcelLabel(labelBtn.getAttribute('data-label'));
-        return;
-      }
+      if (labelBtn) { openParcelLabel(labelBtn.getAttribute('data-label')); return; }
       const copyBtn = e.target.closest('[data-copy]');
       if (copyBtn) {
         navigator.clipboard?.writeText(copyBtn.getAttribute('data-copy'));

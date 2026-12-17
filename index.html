@@ -29,10 +29,14 @@
 
   <main class="max-w-6xl mx-auto w-full px-4 py-5 flex-1">
     <section id="view-store">
-      <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-2xl p-5 mb-4 border border-amber-200">
-        <span id="store-banner" class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी • COD उपलब्ध</span>
-        <h2 id="cat-heading" class="text-2xl sm:text-3xl font-bold text-rose-950">रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन</h2>
-        <p class="text-sm text-stone-700 mt-1">पूरे भारत में फ्री होम डिलीवरी, कैश ऑन डिलीवरी (COD) एवं सुरक्षित ऑनलाइन पेमेंट।</p>
+      <!-- Dynamic Hero Banner (Supports Text + Photo OR Video) -->
+      <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-2xl overflow-hidden mb-4 border border-amber-200">
+        <div id="banner-media-slot" class="hidden w-full max-h-80 overflow-hidden bg-black"></div>
+        <div class="p-5">
+          <span id="store-banner" class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी • COD उपलब्ध</span>
+          <h2 id="cat-heading" class="text-2xl sm:text-3xl font-bold text-rose-950">रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन</h2>
+          <p class="text-sm text-stone-700 mt-1">पूरे भारत में फ्री होम डिलीवरी, कैश ऑन डिलीवरी (COD) एवं सुरक्षित ऑनलाइन पेमेंट।</p>
+        </div>
       </div>
 
       <!-- Trust Badges -->
@@ -67,9 +71,9 @@
       </div>
 
       <!-- Instagram Feed Container -->
-      <div id="insta-section" class="hidden mt-10 bg-white rounded-2xl border border-amber-200 p-5">
+      <div id="insta-section" class="hidden mt-10 bg-white rounded-2xl border border-amber-200 p-4 sm:p-5 overflow-hidden">
         <h3 class="text-lg font-bold text-rose-950 text-center mb-3">Instagram पर हमारा लेटेस्ट कलेक्शन</h3>
-        <div id="insta-embed-slot"></div>
+        <div id="insta-embed-slot" class="w-full overflow-x-auto"></div>
       </div>
     </section>
 
@@ -133,7 +137,7 @@
     <span>💬 WhatsApp</span>
   </a>
 
-  <!-- Product Detail Modal -->
+  <!-- Product Detail Modal (with Video Support) -->
   <div id="detail-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="relative">
@@ -145,6 +149,7 @@
         <h3 id="det-name" class="text-lg font-bold text-rose-950"></h3>
         <p id="det-price-row" class="text-lg font-bold text-emerald-700"></p>
         <p id="det-desc" class="text-sm text-stone-600 leading-relaxed"></p>
+        <div id="det-video-wrap" class="hidden pt-1"></div>
         <p class="text-xs text-stone-500">वजन (लगभग): <span id="det-weight"></span> kg • फ्री ऑल-इंडिया होम डिलीवरी • COD उपलब्ध</p>
         <button type="button" id="det-buy-btn" class="w-full bg-rose-800 hover:bg-rose-900 text-white py-2.5 rounded-xl font-bold text-sm">अभी खरीदें (Buy Now)</button>
       </div>
@@ -162,7 +167,7 @@
     </div>
   </div>
 
-  <!-- Checkout Modal (with Online Payment + Cash on Delivery Option) -->
+  <!-- Checkout Modal -->
   <div id="checkout-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
@@ -180,8 +185,6 @@
           <input required id="cust-city" name="city" placeholder="शहर" class="w-full border rounded-lg px-3 py-2">
           <input required id="cust-state" name="state" placeholder="राज्य (State)" class="w-full border rounded-lg px-3 py-2">
         </div>
-
-        <!-- Payment Method Selection -->
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
           <p class="text-xs font-bold text-rose-950">पेमेंट का तरीका चुनें:</p>
           <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
@@ -193,7 +196,6 @@
             <span>💵 कैश ऑन डिलीवरी (Cash on Delivery - COD)</span>
           </label>
         </div>
-
         <p id="checkout-msg" class="hidden text-xs font-semibold text-rose-700"></p>
         <button type="submit" id="pay-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">सुरक्षित पेमेंट करें (UPI / Card / NetBanking)</button>
       </form>
@@ -213,33 +215,16 @@
     };
     const CAT_BADGE = { poshak: 'पोशाक', saree: 'साड़ी', lehenga: 'लहंगा/ब्लाउज', odhni: 'ओढ़नी', suit: 'सूट/बेस' };
     const POLICIES = {
-      about: {
-        title: 'About & Contact Us',
-        body: '<p><strong>Pawan Shree Collection (पवन श्री कलेक्शन)</strong> राजस्थानी एथनिक वियर — राजपूती पोशाक, साड़ी, लहंगा, ओढ़नी और कॉटन सूट का भरोसेमंद रिटेल एवं ऑनलाइन स्टोर है।</p><p><strong>पता:</strong> Main Bazaar, Peepaliya Kalan, Pali, Rajasthan - 306307</p><p><strong>मोबाइल / WhatsApp:</strong> +91 9001495411</p><p><strong>ईमेल:</strong> orders@pawanshreecollection.in</p><p><strong>दुकान का समय:</strong> सुबह 10:00 बजे से शाम 8:00 बजे तक</p>'
-      },
-      shipping: {
-        title: 'Shipping & Delivery Policy',
-        body: '<p>• सभी ऑर्डर्स (ऑनलाइन एवं COD) पर पूरे भारत में <strong>फ्री होम डिलीवरी</strong> उपलब्ध है।</p><p>• ऑर्डर कन्फर्म होने के <strong>24 से 48 घंटे</strong> के अंदर पार्सल डिस्पैच कर दिया जाता है।</p><p>• सामान्यतः <strong>4 से 7 कार्य दिवसों (Working Days)</strong> में डिलीवरी हो जाती है।</p>'
-      },
-      refund: {
-        title: 'Return, Refund & Cancellation Policy',
-        body: '<p>• <strong>Cancellation:</strong> पेमेंट कन्फर्म (PAID) हो जाने के बाद ऑर्डर लॉक हो जाता है और ऑटो-डिस्पैच प्रोसेस में चला जाता है।</p><p>• <strong>Return / Exchange:</strong> अगर आपको गलत या डैमेज प्रोडक्ट प्राप्त होता है, तो डिलीवरी के <strong>48 घंटे</strong> के अंदर <strong>ओपनिंग वीडियो (Unboxing Video)</strong> के साथ हमारे WhatsApp (9001495411) पर संपर्क करें।</p>'
-      },
-      privacy: {
-        title: 'Privacy Policy',
-        body: '<p>हम आपकी प्राइवेसी का सम्मान करते हैं। ऑर्डर पूरा करने के लिए लिया गया नाम, मोबाइल नंबर और पता केवल डिलीवरी और ऑर्डर अपडेट के लिए उपयोग किया जाता है।</p>'
-      },
-      terms: {
-        title: 'Terms & Conditions',
-        body: '<p>• वेबसाइट पर दिखाए गए सभी दाम <strong>FIXED PRICE (एक दाम, सही दाम)</strong> हैं।</p><p>• सभी विवाद Pali (Rajasthan) न्यायक्षेत्र के अधीन होंगे।</p>'
-      }
+      about: { title: 'About & Contact Us', body: '<p><strong>Pawan Shree Collection (पवन श्री कलेक्शन)</strong> राजस्थानी एथनिक वियर का भरोसेमंद रिटेल एवं ऑनलाइन स्टोर है।</p><p><strong>पता:</strong> Main Bazaar, Peepaliya Kalan, Pali, Rajasthan - 306307</p><p><strong>मोबाइल / WhatsApp:</strong> +91 9001495411</p>' },
+      shipping: { title: 'Shipping & Delivery Policy', body: '<p>• सभी ऑर्डर्स (ऑनलाइन एवं COD) पर पूरे भारत में <strong>फ्री होम डिलीवरी</strong> उपलब्ध है।</p><p>• ऑर्डर कन्फर्म होने के <strong>24 से 48 घंटे</strong> में डिस्पैच।</p>' },
+      refund: { title: 'Return, Refund & Cancellation Policy', body: '<p>• डिलीवरी के <strong>48 घंटे</strong> के अंदर <strong>ओपनिंग वीडियो (Unboxing Video)</strong> के साथ WhatsApp (9001495411) पर संपर्क करें।</p>' },
+      privacy: { title: 'Privacy Policy', body: '<p>आपका नाम, नंबर और पता केवल डिलीवरी के लिए उपयोग किया जाता है।</p>' },
+      terms: { title: 'Terms & Conditions', body: '<p>• सभी दाम FIXED PRICE हैं। सभी विवाद Pali (Rajasthan) न्यायक्षेत्र के अधीन होंगे।</p>' }
     };
 
     let activeCat = new URLSearchParams(location.search).get('category') || 'all';
     if (!CAT_LABELS[activeCat]) activeCat = 'all';
-
-    let allProducts = [], selectedProduct = null, cfSdkPromise = null;
-    let authMode = 'login';
+    let allProducts = [], selectedProduct = null, cfSdkPromise = null, authMode = 'login';
     let custToken = localStorage.getItem('ps_cust_token') || '';
     let custPhone = localStorage.getItem('ps_cust_phone') || '';
     let custName = localStorage.getItem('ps_cust_name') || '';
@@ -247,7 +232,19 @@
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
     function updateAccountBtn() { document.getElementById('tab-account').textContent = custToken ? 'मेरे ऑर्डर्स' : 'लॉगिन'; }
 
-    // Switch submit button text when toggling Online vs COD
+    function buildVideoHtml(url) {
+      const u = String(url || '').trim();
+      if (!u) return '';
+      const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (yt) {
+        return '<iframe class="w-full aspect-video rounded-xl border" src="https://www.youtube.com/embed/' + encodeURIComponent(yt[1]) + '" allowfullscreen></iframe>';
+      }
+      if (/^https?:\/\//i.test(u)) {
+        return '<video class="w-full rounded-xl border max-h-72 bg-black" controls playsinline preload="metadata" src="' + esc(u) + '"></video>';
+      }
+      return '';
+    }
+
     document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
       radio.addEventListener('change', () => {
         const isCod = document.querySelector('input[name="paymentMethod"]:checked')?.value === 'COD';
@@ -268,7 +265,10 @@
     document.getElementById('tab-track').addEventListener('click', () => showView('track'));
     document.getElementById('tab-account').addEventListener('click', () => showView('account'));
     document.getElementById('close-checkout').addEventListener('click', () => document.getElementById('checkout-modal').classList.add('hidden'));
-    document.getElementById('close-detail').addEventListener('click', () => document.getElementById('detail-modal').classList.add('hidden'));
+    document.getElementById('close-detail').addEventListener('click', () => {
+      document.getElementById('det-video-wrap').innerHTML = '';
+      document.getElementById('detail-modal').classList.add('hidden');
+    });
     document.getElementById('close-policy').addEventListener('click', () => document.getElementById('policy-modal').classList.add('hidden'));
 
     document.querySelectorAll('[data-policy]').forEach(btn => {
@@ -285,10 +285,25 @@
       try {
         const s = await fetch('/api/settings').then(r => r.json());
         if (s.bannerText) document.getElementById('store-banner').textContent = s.bannerText;
+        const slot = document.getElementById('banner-media-slot');
+        if (s.bannerMediaType === 'image' && s.bannerMediaUrl) {
+          slot.innerHTML = '<img src="' + esc(s.bannerMediaUrl) + '" alt="Banner" class="w-full max-h-80 object-cover">';
+          slot.classList.remove('hidden');
+        } else if (s.bannerMediaType === 'video' && s.bannerMediaUrl) {
+          const yt = String(s.bannerMediaUrl).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+          if (yt) {
+            slot.innerHTML = '<iframe class="w-full aspect-video max-h-80" src="https://www.youtube.com/embed/' + encodeURIComponent(yt[1]) + '?autoplay=1&mute=1&loop=1" allowfullscreen></iframe>';
+          } else {
+            slot.innerHTML = '<video class="w-full max-h-80 object-cover" autoplay muted loop playsinline controls src="' + esc(s.bannerMediaUrl) + '"></video>';
+          }
+          slot.classList.remove('hidden');
+        } else {
+          slot.classList.add('hidden'); slot.innerHTML = '';
+        }
         if (s.instagramEmbed && s.instagramEmbed.trim()) {
-          const slot = document.getElementById('insta-embed-slot');
-          slot.innerHTML = s.instagramEmbed;
-          slot.querySelectorAll('script').forEach(oldScript => {
+          const iSlot = document.getElementById('insta-embed-slot');
+          iSlot.innerHTML = s.instagramEmbed;
+          iSlot.querySelectorAll('script').forEach(oldScript => {
             const newScript = document.createElement('script');
             Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
             newScript.appendChild(document.createTextNode(oldScript.innerHTML));
@@ -309,8 +324,7 @@
           : 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300';
       });
       if (pushUrl) {
-        const url = activeCat === 'all' ? '/' : '/?category=' + encodeURIComponent(activeCat);
-        history.replaceState(null, '', url);
+        history.replaceState(null, '', activeCat === 'all' ? '/' : '/?category=' + encodeURIComponent(activeCat));
       }
       renderProducts();
     }
@@ -338,7 +352,6 @@
       if (q) list = list.filter(p => (p.name + ' ' + (p.description || '')).toLowerCase().includes(q));
       if (sort === 'low') list.sort((a, b) => a.price - b.price);
       if (sort === 'high') list.sort((a, b) => b.price - a.price);
-
       if (!list.length) {
         grid.innerHTML = '<p class="text-stone-500 text-sm col-span-full text-center py-8">इस कैटेगरी या खोज में कोई आइटम नहीं मिला।</p>';
         return;
@@ -352,6 +365,7 @@
           '<div class="relative cursor-pointer" data-detail="' + esc(p.id) + '">' +
             '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" class="w-full h-64 object-cover bg-amber-50' + (out ? ' opacity-60' : '') + '">' +
             '<span class="absolute top-2 left-2 bg-rose-900/85 text-amber-100 text-[11px] px-2.5 py-0.5 rounded-full">' + esc(CAT_BADGE[p.category] || 'पोशाक') + '</span>' +
+            (p.videoUrl ? '<span class="absolute bottom-2 left-2 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">▶ Video</span>' : '') +
             (out ? '<span class="absolute top-2 right-2 bg-stone-900/90 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">Sold Out</span>' : '') +
           '</div>' +
           '<div class="p-4 flex-1 flex flex-col justify-between">' +
@@ -398,6 +412,10 @@
           : '₹' + esc(p.price);
         document.getElementById('det-desc').textContent = p.description || 'प्रीमियम राजस्थानी एथनिक कलेक्शन।';
         document.getElementById('det-weight').textContent = p.weight || 1.0;
+        const vWrap = document.getElementById('det-video-wrap');
+        const vHtml = buildVideoHtml(p.videoUrl);
+        if (vHtml) { vWrap.innerHTML = '<p class="text-xs font-bold text-rose-950 mb-1">प्रोडक्ट वीडियो:</p>' + vHtml; vWrap.classList.remove('hidden'); }
+        else { vWrap.innerHTML = ''; vWrap.classList.add('hidden'); }
         const detBuy = document.getElementById('det-buy-btn');
         if (p.inStock === false) {
           detBuy.disabled = true; detBuy.textContent = 'स्टॉक में नहीं है (Out of Stock)'; detBuy.className = 'w-full bg-stone-300 text-stone-600 py-2.5 rounded-xl font-bold text-sm cursor-not-allowed';
@@ -410,11 +428,11 @@
 
     document.getElementById('det-buy-btn').addEventListener('click', () => {
       if (!selectedProduct || selectedProduct.inStock === false) return;
+      document.getElementById('det-video-wrap').innerHTML = '';
       document.getElementById('detail-modal').classList.add('hidden');
       openCheckout(selectedProduct);
     });
 
-    // Customer Auth
     function setAuthMode(mode) {
       authMode = mode;
       const isReg = mode === 'register';

@@ -67,6 +67,8 @@ function makeSvg(bg1, bg2, label) {
 
 const DEFAULT_SETTINGS = {
   bannerText: 'FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी • COD उपलब्ध',
+  bannerMediaType: 'none', // 'none' | 'image' | 'video'
+  bannerMediaUrl: '',
   instagramEmbed: ''
 };
 
@@ -80,6 +82,7 @@ const DEFAULT_PRODUCTS = [
     weight: 1.1,
     inStock: true,
     description: 'Colour: Mustard Yellow | रॉयल मस्टर्ड येलो कलर में हैवी फ्लोरल गोटा-जरी एम्ब्रॉयडरी लहंगा सेट, मैचिंग ब्लाउज और बॉर्डर वर्क ओढ़नी सहित। शादी, हल्दी और त्योहारों के लिए परफेक्ट।',
+    videoUrl: '',
     img: makeSvg('#ca8a04', '#713f12', 'Mustard Yellow Lehenga')
   },
   {
@@ -91,6 +94,7 @@ const DEFAULT_PRODUCTS = [
     weight: 1.0,
     inStock: true,
     description: 'Colour: Bottle Green | गहरे हरे (बॉटल ग्रीन) रंग में खूबसूरत फूल-पत्ती की कढ़ाई और सुनहरी बॉर्डर वर्क वाली राजपूती पोशाक व ओढ़नी।',
+    videoUrl: '',
     img: makeSvg('#15803d', '#052e16', 'Bottle Green Poshak')
   },
   {
@@ -102,6 +106,7 @@ const DEFAULT_PRODUCTS = [
     weight: 0.6,
     inStock: true,
     description: 'Colour: Peacock Teal Blue | पीकॉक टील कलर में आकर्षक फ्लोरल प्रिंट अनस्टिच्ड सूट और हल्की बुटी वर्क वाली मल्टी-शेड (पिंक-सी ग्रीन) ओढ़नी।',
+    videoUrl: '',
     img: makeSvg('#0f766e', '#134e4a', 'Peacock Teal Suit')
   },
   {
@@ -113,6 +118,7 @@ const DEFAULT_PRODUCTS = [
     weight: 0.6,
     inStock: true,
     description: 'Colour: Lavender / Mauve Purple | खूबसूरत लैवेंडर मौव शेड में लहरिया पैटर्न, हल्की बुटी और चमकदार स्कैलप कटवर्क बॉर्डर वाली एलिगेंट साड़ी।',
+    videoUrl: '',
     img: makeSvg('#9333ea', '#581c87', 'Lavender Leheriya Saree')
   },
   {
@@ -124,6 +130,7 @@ const DEFAULT_PRODUCTS = [
     weight: 0.7,
     inStock: true,
     description: 'Colour: Olive Mustard & Lavender Wine | ऑलिव मस्टर्ड फ्लोरल प्रिंट सूट बेस के साथ खूबसूरत डॉटेड और कटवर्क बॉर्डर वाली लैवेंडर-वाइन शेडेड ओढ़नी।',
+    videoUrl: '',
     img: makeSvg('#6b7280', '#4c1d95', 'Olive Mustard Suit')
   },
   {
@@ -135,6 +142,7 @@ const DEFAULT_PRODUCTS = [
     weight: 1.0,
     inStock: true,
     description: 'प्रीमियम फैब्रिक में हाथ से किया गया गोटा पट्टी वर्क। शादी एवं त्योहारों के लिए शानदार राजपूती पोशाक।',
+    videoUrl: '',
     img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80'
   }
 ];
@@ -149,7 +157,8 @@ function ensureProducts(products) {
     category: normalizeCategory(p.category),
     inStock: p.inStock !== false,
     mrp: Number(p.mrp) || 0,
-    description: String(p.description || '').trim()
+    description: String(p.description || '').trim(),
+    videoUrl: String(p.videoUrl || '').trim()
   }));
 }
 
@@ -527,10 +536,12 @@ app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
-    service: 'Pawan Shree Collection v11.4',
+    service: 'Pawan Shree Collection v11.5',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
     codEnabled: true,
+    bannerMedia: true,
+    productVideo: true,
     categories: VALID_CATEGORIES,
     paymentMode: cashfreeReady() ? 'LIVE' : 'DEMO',
     psCourierConfigured: psCourierReady(),
@@ -540,7 +551,7 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/settings', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json(db.settings || DEFAULT_SETTINGS);
+  res.json({ ...DEFAULT_SETTINGS, ...(db.settings || {}) });
 });
 
 app.get('/api/pincode/:pin', async (req, res) => {
@@ -625,8 +636,14 @@ app.post('/api/admin/logout', requireAdmin, (req, res) => {
 
 app.put('/api/admin/settings', requireAdmin, (req, res) => {
   const b = req.body || {};
+  const allowedTypes = ['none', 'image', 'video'];
+  const mType = allowedTypes.includes(String(b.bannerMediaType || '').toLowerCase())
+    ? String(b.bannerMediaType).toLowerCase()
+    : (db.settings.bannerMediaType || 'none');
   db.settings = {
     bannerText: String(b.bannerText ?? db.settings.bannerText ?? DEFAULT_SETTINGS.bannerText).trim().slice(0, 160),
+    bannerMediaType: mType,
+    bannerMediaUrl: String(b.bannerMediaUrl ?? db.settings.bannerMediaUrl ?? '').trim().slice(0, 200000),
     instagramEmbed: String(b.instagramEmbed ?? db.settings.instagramEmbed ?? '').trim().slice(0, 4000)
   };
   save();
@@ -690,6 +707,7 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
   const price = Number(b.price);
   const weight = Number(b.weight) || 1.0;
   const description = String(b.description || '').trim().slice(0, 400);
+  const videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
   const inStock = b.inStock !== false;
   const img = typeof b.img === 'string' ? b.img : '';
   if (name.length < 2 || !Number.isFinite(price) || price <= 0 || !Number.isFinite(weight) || weight <= 0 || weight > 50) {
@@ -698,7 +716,7 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
   const product = {
     id: 'P' + crypto.randomBytes(3).toString('hex').toUpperCase(),
     name, category, mrp: mrp > price ? Math.round(mrp) : 0, price: Math.round(price),
-    weight: Number(weight.toFixed(2)), description, inStock, img
+    weight: Number(weight.toFixed(2)), description, videoUrl, inStock, img
   };
   db.products.unshift(product);
   save();
@@ -730,6 +748,7 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
     p.weight = Number(weight.toFixed(2));
   }
   if (b.description !== undefined) p.description = String(b.description || '').trim().slice(0, 400);
+  if (b.videoUrl !== undefined) p.videoUrl = String(b.videoUrl || '').trim().slice(0, 500);
   if (b.inStock !== undefined) p.inStock = Boolean(b.inStock);
   if (typeof b.img === 'string' && b.img.trim()) p.img = b.img;
   save();
@@ -914,5 +933,5 @@ app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'A
 app.get('*', (req, res) => sendHtml(res, 'index.html', 'index.html not found.'));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v11.4 running on port ${PORT}`);
+  console.log(`Pawan Shree Collection v11.5 running on port ${PORT}`);
 });
