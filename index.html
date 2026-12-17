@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pawan Shree Collection | पवन श्री कलेक्शन</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Noto Sans Devanagari', sans-serif; }
     .royal-font { font-family: 'Playfair Display', serif; }
@@ -16,7 +16,7 @@
     }
   </style>
 </head>
-<body class="bg-amber-50/40 text-stone-800">
+<body class="bg-amber-50/40 text-stone-800 min-h-screen flex flex-col">
 
   <!-- Header -->
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
@@ -33,15 +33,15 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6">
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
 
     <!-- STOREFRONT VIEW -->
     <section id="view-store">
       <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-2xl p-6 mb-6 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <span class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">Instagram Live Sync • Cashfree Prepaid • PS Courier</span>
+          <span class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • Cashfree Prepaid • PS Courier</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-rose-950">रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन</h2>
-          <p class="text-sm text-stone-700 mt-1">Instagram पर पोस्ट होते ही यहाँ खरीदें। सुरक्षित Cashfree पेमेंट और PS Courier से पूरे भारत में डिलीवरी (₹100/kg)।</p>
+          <p class="text-sm text-stone-700 mt-1">एक दाम, सही दाम। सुरक्षित Cashfree पेमेंट और PS Courier से पूरे भारत में डिलीवरी (₹100/kg)।</p>
         </div>
         <button onclick="simulateIgPost()" class="shrink-0 bg-gradient-to-r from-pink-600 to-rose-700 text-white px-4 py-2.5 rounded-xl font-semibold shadow hover:opacity-95 text-sm">
           + Simulate IG Post Sync
@@ -64,8 +64,8 @@
     </section>
 
     <!-- ADMIN PANEL VIEW -->
-    <section id="view-admin" class="hidden">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm">
           <p class="text-xs text-stone-500">कुल ऑर्डर</p>
           <p id="stat-orders" class="text-2xl font-bold text-rose-900">0</p>
@@ -80,6 +80,25 @@
         </div>
       </div>
 
+      <!-- Product Management -->
+      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <h3 class="font-bold text-rose-950">नया प्रोडक्ट जोड़ें / मैनेज करें</h3>
+          <button onclick="simulateIgPost()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">
+            + Instagram पोस्ट सिंक करें
+          </button>
+        </div>
+        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5 text-sm">
+          <input required id="new-p-name" placeholder="प्रोडक्ट का नाम" class="border rounded-lg px-3 py-2">
+          <input required id="new-p-price" type="number" placeholder="कीमत (₹)" class="border rounded-lg px-3 py-2">
+          <input required id="new-p-weight" type="number" step="0.1" value="1.0" placeholder="वजन (kg)" class="border rounded-lg px-3 py-2">
+          <input id="new-p-img" type="url" placeholder="फोटो URL (Optional)" class="border rounded-lg px-3 py-2">
+          <button type="submit" class="bg-rose-800 hover:bg-rose-900 text-white rounded-lg px-4 py-2 font-semibold">जोड़ें</button>
+        </form>
+        <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></div>
+      </div>
+
+      <!-- Orders Management -->
       <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-x-auto">
         <div class="p-4 border-b flex items-center justify-between">
           <h3 class="font-bold text-rose-950">ऑर्डर एवं PS Courier डिस्पैच मैनेजमेंट</h3>
@@ -103,6 +122,11 @@
     </section>
   </main>
 
+  <!-- Footer -->
+  <footer class="bg-rose-950 text-amber-200/90 text-center py-4 text-xs mt-8">
+    © 2026 Pawan Shree Collection (पवन श्री कलेक्शन) • Main Bazaar, Peepaliya Kalan, Pali (306307) • Ph: 9001495411
+  </footer>
+
   <!-- CHECKOUT MODAL (CASHFREE) -->
   <div id="checkout-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
@@ -120,7 +144,7 @@
           <input required id="cust-city" placeholder="शहर" class="w-full border rounded-lg px-3 py-2">
           <input required id="cust-pincode" placeholder="पिनकोड" pattern="[0-9]{6}" class="w-full border rounded-lg px-3 py-2">
         </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">
+        <button type="submit" id="pay-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">
           Pay with Cashfree (UPI / Card / NetBanking)
         </button>
       </form>
@@ -197,13 +221,13 @@
         return `
         <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-200 flex flex-col">
           <div class="relative">
-            <img src="${p.img}" alt="${p.name}" class="w-full h-64 object-cover">
+            <img src="${p.img || 'https://placehold.co/600x700/9f1239/ffffff?text=Pawan+Shree'}" alt="${p.name}" class="w-full h-64 object-cover">
             <span class="absolute top-2 left-2 bg-black/70 text-white text-[11px] px-2 py-0.5 rounded-full">IG Synced</span>
           </div>
           <div class="p-4 flex-1 flex flex-col justify-between">
             <div>
               <h3 class="font-bold text-rose-950">${p.name}</h3>
-              <p class="text-xs text-stone-500 mt-1">${p.igCaption}</p>
+              <p class="text-xs text-stone-500 mt-1">${p.igCaption || 'Pawan Shree Collection'}</p>
             </div>
             <div class="mt-4">
               <div class="flex items-baseline justify-between mb-3">
@@ -219,6 +243,30 @@
       }).join('');
     }
 
+    function addProduct(e) {
+      e.preventDefault();
+      const id = 'P' + Math.floor(100 + Math.random() * 900);
+      products.unshift({
+        id,
+        name: document.getElementById('new-p-name').value.trim(),
+        price: Number(document.getElementById('new-p-price').value),
+        weight: Number(document.getElementById('new-p-weight').value) || 1.0,
+        igCaption: 'नया कलेक्शन #PawanShree',
+        img: document.getElementById('new-p-img').value.trim() || 'https://placehold.co/600x700/9f1239/ffffff?text=Pawan+Shree'
+      });
+      saveData();
+      renderProducts();
+      renderAdmin();
+      e.target.reset();
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      saveData();
+      renderProducts();
+      renderAdmin();
+    }
+
     function simulateIgPost() {
       const id = 'P' + Math.floor(100 + Math.random() * 900);
       products.unshift({
@@ -231,6 +279,7 @@
       });
       saveData();
       renderProducts();
+      renderAdmin();
     }
 
     function openCheckout(productId) {
@@ -245,18 +294,19 @@
       document.getElementById(id).classList.add('hidden');
     }
 
-    function startCashfreePayment(e) {
+    async function startCashfreePayment(e) {
       e.preventDefault();
       const ship = Math.ceil(selectedProduct.weight) * 100;
       const total = selectedProduct.price + ship;
       const orderId = 'ORD' + Date.now().toString().slice(-6);
+
       const order = {
         orderId,
-        customerName: document.getElementById('cust-name').value,
-        customerPhone: document.getElementById('cust-phone').value,
-        address: document.getElementById('cust-address').value,
-        city: document.getElementById('cust-city').value,
-        pincode: document.getElementById('cust-pincode').value,
+        customerName: document.getElementById('cust-name').value.trim(),
+        customerPhone: document.getElementById('cust-phone').value.trim(),
+        address: document.getElementById('cust-address').value.trim(),
+        city: document.getElementById('cust-city').value.trim(),
+        pincode: document.getElementById('cust-pincode').value.trim(),
         productName: selectedProduct.name,
         weight: selectedProduct.weight,
         amount: total,
@@ -264,12 +314,24 @@
         courierStatus: 'Pending Dispatch',
         awb: ''
       };
+
+      let mode = 'Demo Mode';
+      try {
+        const res = await fetch('/api/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.mode === 'LIVE') mode = 'Cashfree Live';
+        }
+      } catch (_) {}
+
       orders.unshift(order);
       saveData();
       closeModal('checkout-modal');
-      alert(`पेमेंट सफल! (Demo Mode)
-Order ID: ${orderId}
-राशि: ₹${total}`);
+      alert(`पेमेंट सफल! (${mode})\nOrder ID: ${orderId}\nराशि: ₹${total}`);
       e.target.reset();
     }
 
@@ -277,6 +339,14 @@ Order ID: ${orderId}
       document.getElementById('stat-orders').textContent = orders.length;
       document.getElementById('stat-revenue').textContent = '₹' + orders.reduce((s, o) => s + o.amount, 0);
       document.getElementById('stat-dispatched').textContent = orders.filter(o => o.awb).length;
+
+      const prodList = document.getElementById('admin-products-list');
+      prodList.innerHTML = products.map(p => `
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
+          <span><strong>${p.name}</strong> — ₹${p.price} (${p.weight}kg)</span>
+          <button onclick="deleteProduct('${p.id}')" class="text-red-600 font-semibold text-xs">डिलीट</button>
+        </div>
+      `).join('');
 
       const body = document.getElementById('admin-orders-body');
       if (!orders.length) {
@@ -299,10 +369,23 @@ Order ID: ${orderId}
         </tr>`).join('');
     }
 
-    function dispatchPS(orderId) {
+    async function dispatchPS(orderId) {
       const o = orders.find(x => x.orderId === orderId);
       if (!o) return;
-      o.awb = 'PSC' + Math.floor(10000000 + Math.random() * 90000000);
+      let awb = 'PSC' + Math.floor(10000000 + Math.random() * 90000000);
+      try {
+        const res = await fetch('/api/ps-courier/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(o)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.awb) awb = data.awb;
+        }
+      } catch (_) {}
+
+      o.awb = awb;
       o.courierStatus = 'Dispatched via PS Courier';
       saveData();
       renderAdmin();
