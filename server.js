@@ -16,6 +16,12 @@ const CUST_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const TRACK_SYNC_COOLDOWN_MS = 2 * 60 * 1000;
 const FINAL_STATUS_RE = /delivered$|^cancel|^rto|^rts/i;
 
+const VALID_CATEGORIES = ['poshak', 'saree', 'lehenga', 'odhni', 'suit'];
+function normalizeCategory(cat) {
+  const c = String(cat || '').trim().toLowerCase();
+  return VALID_CATEGORIES.includes(c) ? c : 'poshak';
+}
+
 const sessions = new Map(); // admin token -> { exp }
 const customerSessions = new Map(); // customer token -> { phone, exp }
 const bookingInFlight = new Set();
@@ -58,20 +64,24 @@ const KESARIYA_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
 );
 
 const DEFAULT_PRODUCTS = [
-  { id: 'P101', name: 'रानी पिंक राजपूती पोशाक (Gota Patti)', price: 2499, weight: 1.0, img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80' },
-  { id: 'P102', name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी', price: 1599, weight: 0.7, img: KESARIYA_SVG },
-  { id: 'P103', name: 'गजरी रंग लहंगा सेट (Pure Cotton)', price: 1899, weight: 0.9, img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80' }
+  { id: 'P101', name: 'रानी पिंक राजपूती पोशाक (Gota Patti)', category: 'poshak', price: 2499, weight: 1.0, img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80' },
+  { id: 'P102', name: 'केसरिया पीला कुर्ती कांचली व ओढ़नी', category: 'suit', price: 1599, weight: 0.7, img: KESARIYA_SVG },
+  { id: 'P103', name: 'गजरी रंग लहंगा सेट (Pure Cotton)', category: 'lehenga', price: 1899, weight: 0.9, img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80' }
 ];
 
 // ---------- Storage ----------
 const pool = DATABASE_URL ? new Pool({ connectionString: DATABASE_URL, ssl: { rejectUnauthorized: false } }) : null;
 let dbReady = false;
 
+function ensureProductCategories(products) {
+  return products.map(p => ({ ...p, category: normalizeCategory(p.category) }));
+}
+
 function loadFileDb() {
   try {
     const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     return {
-      products: Array.isArray(d.products) ? d.products : DEFAULT_PRODUCTS.map(p => ({ ...p })),
+      products: Array.isArray(d.products) ? ensureProductCategories(d.products) : DEFAULT_PRODUCTS.map(p => ({ ...p })),
       orders: Array.isArray(d.orders) ? d.orders : [],
       customers: Array.isArray(d.customers) ? d.customers : []
     };
@@ -89,7 +99,7 @@ async function initPostgres() {
     const res = await pool.query(`SELECT value FROM ps_store_kv WHERE key = 'store_data'`);
     if (res.rows.length > 0 && res.rows[0].value) {
       const d = res.rows[0].value;
-      if (Array.isArray(d.products)) db.products = d.products;
+      if (Array.isArray(d.products)) db.products = ensureProductCategories(d.products);
       if (Array.isArray(d.orders)) db.orders = d.orders;
       if (Array.isArray(d.customers)) db.customers = d.customers;
     } else {
@@ -433,9 +443,10 @@ app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
-    service: 'Pawan Shree Collection v10.3',
+    service: 'Pawan Shree Collection v10.4',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
+    categories: VALID_CATEGORIES,
     paymentMode: cashfreeReady() ? 'LIVE' : 'DEMO',
     psCourierConfigured: psCourierReady(),
     psCourierAutoBook: PS_AUTO_BOOK
@@ -455,23 +466,14 @@ app.post('/api/customer/register', (req, res) => {
   const password = String(b.password || '').trim();
   const name = String(b.name || '').trim().slice(0, 80);
 
-  if (!PH_RE.test(phone)) {
-    return res.status(400).json({ success: false, message: 'सही 10 अंकों का मोबाइल नंबर डालें (6-9 से शुरू)।' });
-  }
-  if (password.length < 4) {
-    return res.status(400).json({ success: false, message: 'पासवर्ड कम से कम 4 अक्षरों या अंकों का होना चाहिए।' });
-  }
+  if (!PH_RE.test(phone)) return res.status(400).json({ success: false, message: 'सही 10 अंकों का मोबाइल नंबर डालें (6-9 से शुरू)।' });
+  if (password.length < 4) return res.status(400).json({ success: false, message: 'पासवर्ड कम से कम 4 अक्षरों या अंकों का होना चाहिए।' });
 
   let c = db.customers.find(x => x.phone === phone);
-  if (c && c.passwordHash) {
-    return res.status(409).json({ success: false, message: 'इस नंबर का अकाउंट पहले से बना है। कृपया लॉगिन करें।' });
-  }
+  if (c && c.passwordHash) return res.status(409).json({ success: false, message: 'इस नंबर का अकाउंट पहले से बना है। कृपया लॉगिन करें।' });
 
-  if (!c) {
-    c = upsertCustomer(phone, name);
-  } else if (name.length >= 2) {
-    c.name = name;
-  }
+  if (!c) c = upsertCustomer(phone, name);
+  else if (name.length >= 2) c.name = name;
   c.passwordHash = hashPassword(password);
   c.lastLoginAt = new Date().toISOString();
   save();
@@ -486,17 +488,11 @@ app.post('/api/customer/login', (req, res) => {
   const phone = String(b.phone || '').replace(/\D/g, '').slice(-10);
   const password = String(b.password || '').trim();
 
-  if (!PH_RE.test(phone) || !password) {
-    return res.status(400).json({ success: false, message: 'सही मोबाइल नंबर और पासवर्ड डालें।' });
-  }
+  if (!PH_RE.test(phone) || !password) return res.status(400).json({ success: false, message: 'सही मोबाइल नंबर और पासवर्ड डालें।' });
 
   const c = db.customers.find(x => x.phone === phone);
-  if (!c || !c.passwordHash) {
-    return res.status(401).json({ success: false, message: 'इस नंबर का पासवर्ड सेट नहीं है। कृपया "नया अकाउंट बनाएँ" चुनें।' });
-  }
-  if (!verifyPassword(password, c.passwordHash)) {
-    return res.status(401).json({ success: false, message: 'गलत पासवर्ड! कृपया सही पासवर्ड डालें।' });
-  }
+  if (!c || !c.passwordHash) return res.status(401).json({ success: false, message: 'इस नंबर का पासवर्ड सेट नहीं है। कृपया "नया अकाउंट बनाएँ" चुनें।' });
+  if (!verifyPassword(password, c.passwordHash)) return res.status(401).json({ success: false, message: 'गलत पासवर्ड! कृपया सही पासवर्ड डालें।' });
 
   c.lastLoginAt = new Date().toISOString();
   save();
@@ -515,13 +511,10 @@ app.get('/api/customer/orders', requireCustomer, (req, res) => {
   const list = db.orders.filter(o => String(o.customerPhone || '') === req.customerPhone);
   res.set('Cache-Control', 'no-store');
   res.json(list.map(o => ({
-    orderId: o.orderId,
-    productName: o.productName,
-    amount: o.amount,
+    orderId: o.orderId, productName: o.productName, amount: o.amount,
     paymentStatus: o.paymentStatus,
     courierStatus: o.courierStatus || friendlyPublicStatus(o.psStatusCode, o.courierStatusRaw),
-    awb: o.awb || '',
-    createdAt: o.createdAt
+    awb: o.awb || '', createdAt: o.createdAt
   })));
 });
 
@@ -575,11 +568,8 @@ app.get('/api/admin/status', requireAdmin, async (req, res) => {
 app.get('/api/admin/customers', requireAdmin, (req, res) => {
   res.set('Cache-Control', 'no-store');
   const enriched = db.customers.map(c => ({
-    phone: c.phone,
-    name: c.name || '',
-    hasPassword: Boolean(c.passwordHash),
-    createdAt: c.createdAt,
-    lastLoginAt: c.lastLoginAt,
+    phone: c.phone, name: c.name || '', hasPassword: Boolean(c.passwordHash),
+    createdAt: c.createdAt, lastLoginAt: c.lastLoginAt,
     ordersCount: db.orders.filter(o => String(o.customerPhone || '') === c.phone).length,
     totalSpent: db.orders
       .filter(o => String(o.customerPhone || '') === c.phone && o.paymentStatus === 'PAID')
@@ -588,25 +578,50 @@ app.get('/api/admin/customers', requireAdmin, (req, res) => {
   res.json(enriched);
 });
 
-// ---------- Products ----------
+// ---------- Products (with Category Filter + Admin Edit) ----------
 app.get('/api/products', (req, res) => {
   res.set('Cache-Control', 'no-store');
+  const cat = String(req.query.category || '').trim().toLowerCase();
+  if (cat && cat !== 'all' && VALID_CATEGORIES.includes(cat)) {
+    return res.json(db.products.filter(p => normalizeCategory(p.category) === cat));
+  }
   res.json(db.products);
 });
 
 app.post('/api/admin/products', requireAdmin, (req, res) => {
   const b = req.body || {};
   const name = String(b.name || '').trim().slice(0, 80);
+  const category = normalizeCategory(b.category);
   const price = Number(b.price);
   const weight = Number(b.weight) || 1.0;
   const img = typeof b.img === 'string' ? b.img : '';
   if (name.length < 2 || !Number.isFinite(price) || price <= 0 || !Number.isFinite(weight) || weight <= 0 || weight > 50) {
     return res.status(400).json({ success: false, message: 'सही नाम, कीमत (₹1+) और वजन (0.1–50 kg) डालें' });
   }
-  const product = { id: 'P' + crypto.randomBytes(3).toString('hex').toUpperCase(), name, price: Math.round(price), weight: Number(weight.toFixed(2)), img };
+  const product = { id: 'P' + crypto.randomBytes(3).toString('hex').toUpperCase(), name, category, price: Math.round(price), weight: Number(weight.toFixed(2)), img };
   db.products.unshift(product);
   save();
   res.json({ success: true, product });
+});
+
+app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
+  const p = db.products.find(x => x.id === req.params.id);
+  if (!p) return res.status(404).json({ success: false, message: 'प्रोडक्ट नहीं मिला' });
+  const b = req.body || {};
+  const name = String(b.name ?? p.name).trim().slice(0, 80);
+  const category = normalizeCategory(b.category ?? p.category);
+  const price = Number(b.price ?? p.price);
+  const weight = Number(b.weight ?? p.weight);
+  if (name.length < 2 || !Number.isFinite(price) || price <= 0 || !Number.isFinite(weight) || weight <= 0 || weight > 50) {
+    return res.status(400).json({ success: false, message: 'सही नाम, कीमत (₹1+) और वजन (0.1–50 kg) डालें' });
+  }
+  p.name = name;
+  p.category = category;
+  p.price = Math.round(price);
+  p.weight = Number(weight.toFixed(2));
+  if (typeof b.img === 'string' && b.img.trim()) p.img = b.img;
+  save();
+  res.json({ success: true, product: p });
 });
 
 app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
@@ -796,6 +811,6 @@ app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'A
 app.get('*', (req, res) => sendHtml(res, 'index.html', 'index.html not found.'));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v10.3 running on port ${PORT}`);
-  console.log(`Storage: ${DATABASE_URL ? 'Neon PostgreSQL' : 'data.json'} | Auth: PHONE_PASSWORD`);
+  console.log(`Pawan Shree Collection v10.4 running on port ${PORT}`);
+  console.log(`Storage: ${DATABASE_URL ? 'Neon PostgreSQL' : 'data.json'} | Auth: PHONE_PASSWORD | Categories: ${VALID_CATEGORIES.join(',')}`);
 });

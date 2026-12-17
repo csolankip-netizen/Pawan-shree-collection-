@@ -12,7 +12,7 @@
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v10.3</h1>
+      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v10.4</h1>
       <div class="flex items-center gap-2">
         <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
         <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 px-3 py-1.5 rounded-lg">लॉग आउट</button>
@@ -38,6 +38,38 @@
         <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">PS Courier वॉलेट / DB</p><p id="stat-wallet" class="text-lg font-bold">—</p><p id="stat-api-badge" class="text-[11px] text-stone-500"></p></div>
       </div>
 
+      <!-- Product Management with Categories & Edit -->
+      <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-4">
+        <h3 class="font-bold text-rose-950">प्रोडक्ट्स मैनेजमेंट (कैटेगरी के साथ जोड़ें / एडिट करें)</h3>
+        <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-sm items-center">
+          <input required id="p-name" placeholder="प्रोडक्ट का नाम" maxlength="80" class="border rounded-lg px-3 py-2 lg:col-span-2">
+          <select id="p-cat" class="border rounded-lg px-3 py-2 bg-white">
+            <option value="poshak">पोशाक (Poshak)</option>
+            <option value="saree">साड़ी (Saree)</option>
+            <option value="lehenga">लहंगा / ब्लाउज</option>
+            <option value="odhni">ओढ़नी (Odhni)</option>
+            <option value="suit">सूट / बेस (Suit)</option>
+          </select>
+          <input required id="p-price" type="number" min="1" placeholder="कीमत ₹" class="border rounded-lg px-3 py-2">
+          <input required id="p-weight" type="number" step="0.1" min="0.1" max="50" value="1.0" placeholder="वजन kg" class="border rounded-lg px-3 py-2">
+          <button type="submit" id="add-p-btn" class="bg-rose-800 hover:bg-rose-900 text-white rounded-lg px-4 py-2 font-semibold">जोड़ें</button>
+          <input id="p-img-file" type="file" accept="image/*" class="border rounded-lg px-2 py-1.5 text-xs sm:col-span-2 lg:col-span-6 bg-amber-50/50">
+        </form>
+
+        <!-- Category Filter Tabs for Admin Product List -->
+        <div id="admin-cat-tabs" class="flex flex-wrap gap-1.5 pt-2 border-t">
+          <button type="button" data-acat="all" class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-800 text-white">सभी</button>
+          <button type="button" data-acat="poshak" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-rose-950">पोशाक</button>
+          <button type="button" data-acat="saree" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-rose-950">साड़ी</button>
+          <button type="button" data-acat="lehenga" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-rose-950">लहंगा/ब्लाउज</button>
+          <button type="button" data-acat="odhni" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-rose-950">ओढ़नी</button>
+          <button type="button" data-acat="suit" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-rose-950">सूट/बेस</button>
+        </div>
+
+        <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm"></div>
+      </div>
+
+      <!-- Orders -->
       <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
         <div class="p-4 border-b flex flex-wrap justify-between items-center gap-2">
           <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक चालू है)</h3>
@@ -54,6 +86,7 @@
         </table>
       </div>
 
+      <!-- Customers -->
       <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
         <div class="p-4 border-b"><h3 class="font-bold text-rose-950">रजिस्टर्ड ग्राहक (मोबाइल + पासवर्ड / ऑर्डर से)</h3></div>
         <table class="w-full text-sm text-left">
@@ -66,11 +99,59 @@
     </div>
   </main>
 
+  <!-- Edit Product Modal -->
+  <div id="edit-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-rose-950">प्रोडक्ट एडिट करें</h3>
+        <button type="button" id="close-edit" class="text-2xl text-stone-400">&times;</button>
+      </div>
+      <form id="edit-form" class="space-y-3 text-sm">
+        <input type="hidden" id="edit-id">
+        <input required id="edit-name" placeholder="नाम" class="w-full border rounded-lg px-3 py-2">
+        <select id="edit-cat" class="w-full border rounded-lg px-3 py-2 bg-white">
+          <option value="poshak">पोशाक (Poshak)</option>
+          <option value="saree">साड़ी (Saree)</option>
+          <option value="lehenga">लहंगा / ब्लाउज</option>
+          <option value="odhni">ओढ़नी (Odhni)</option>
+          <option value="suit">सूट / बेस (Suit)</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input required id="edit-price" type="number" min="1" placeholder="कीमत ₹" class="w-full border rounded-lg px-3 py-2">
+          <input required id="edit-weight" type="number" step="0.1" min="0.1" max="50" placeholder="वजन kg" class="w-full border rounded-lg px-3 py-2">
+        </div>
+        <input id="edit-img-file" type="file" accept="image/*" class="w-full border rounded-lg px-2 py-1.5 text-xs">
+        <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold">बदलाव सेव करें</button>
+      </form>
+    </div>
+  </div>
+
   <script>
+    const CAT_BADGE = { poshak: 'पोशाक', saree: 'साड़ी', lehenga: 'लहंगा/ब्लाउज', odhni: 'ओढ़नी', suit: 'सूट/बेस' };
     let token = sessionStorage.getItem('ps_admin_token') || '';
-    let orders = [], customers = [];
+    let orders = [], customers = [], products = [], adminCat = 'all';
 
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file.type || !file.type.startsWith('image/')) return reject(new Error('कृपया केवल फोटो चुनें।'));
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX = 700, scale = img.width > MAX ? MAX / img.width : 1;
+            const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = () => reject(new Error('फोटो पढ़ी नहीं जा सकी।'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('फोटो पढ़ने में समस्या आई।'));
+        reader.readAsDataURL(file);
+      });
+    }
 
     async function api(url, opts = {}) {
       const r = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) } });
@@ -97,22 +178,114 @@
     document.getElementById('logout-btn').addEventListener('click', logout);
     document.getElementById('refresh-btn').addEventListener('click', refresh);
     document.getElementById('order-search').addEventListener('input', renderOrders);
+    document.getElementById('close-edit').addEventListener('click', () => document.getElementById('edit-modal').classList.add('hidden'));
+
+    document.getElementById('admin-cat-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('[data-acat]');
+      if (!btn) return;
+      adminCat = btn.getAttribute('data-acat');
+      document.querySelectorAll('#admin-cat-tabs [data-acat]').forEach(b => {
+        b.className = b.getAttribute('data-acat') === adminCat
+          ? 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-800 text-white'
+          : 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-rose-950';
+      });
+      renderProducts();
+    });
 
     async function refresh() {
       try {
-        const [o, c, s] = await Promise.all([api('/api/admin/orders'), api('/api/admin/customers'), api('/api/admin/status')]);
-        orders = o; customers = c;
+        const [p, o, c, s] = await Promise.all([
+          fetch('/api/products').then(r => r.json()),
+          api('/api/admin/orders'),
+          api('/api/admin/customers'),
+          api('/api/admin/status')
+        ]);
+        products = Array.isArray(p) ? p : []; orders = o; customers = c;
         document.getElementById('stat-orders').textContent = orders.length;
         document.getElementById('stat-revenue').textContent = '₹' + orders.filter(x => x.paymentStatus === 'PAID').reduce((a, b) => a + b.amount, 0);
         document.getElementById('stat-customers').textContent = customers.length;
         document.getElementById('stat-wallet').textContent = typeof s.walletBalance === 'number' ? '₹' + s.walletBalance : '—';
-        document.getElementById('stat-api-badge').textContent = 'DB: ' + s.database + ' • Pay: ' + s.paymentMode + ' • Auth: Phone+Pass';
+        document.getElementById('stat-api-badge').textContent = 'DB: ' + s.database + ' • Pay: ' + s.paymentMode;
+        renderProducts();
         renderOrders();
         document.getElementById('admin-customers-body').innerHTML = customers.map(x =>
           '<tr><td class="p-3 font-mono">' + esc(x.phone) + '</td><td class="p-3">' + esc(x.name || '-') + '</td><td class="p-3 text-xs">' + (x.hasPassword ? 'Password Set ✓' : 'Guest') + '</td><td class="p-3">' + esc(x.ordersCount) + '</td><td class="p-3 font-bold text-emerald-700">₹' + esc(x.totalSpent) + '</td></tr>'
         ).join('') || '<tr><td colspan="5" class="p-4 text-center text-stone-500">अभी कोई ग्राहक नहीं है।</td></tr>';
       } catch (err) { alert(err.message); }
     }
+
+    function renderProducts() {
+      const list = adminCat === 'all' ? products : products.filter(p => (p.category || 'poshak') === adminCat);
+      document.getElementById('admin-products-list').innerHTML = list.map(p =>
+        '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 p-2.5 rounded-xl">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<img src="' + esc(p.img) + '" class="w-12 h-12 rounded-lg object-cover border shrink-0">' +
+            '<div class="min-w-0"><p class="font-bold truncate">' + esc(p.name) + '</p><p class="text-xs text-stone-600">' + esc(CAT_BADGE[p.category] || 'पोशाक') + ' • ₹' + esc(p.price) + ' • ' + esc(p.weight) + 'kg</p></div>' +
+          '</div>' +
+          '<div class="flex gap-1.5 shrink-0">' +
+            '<button data-edit="' + esc(p.id) + '" class="bg-amber-600 text-white px-2.5 py-1 rounded text-xs font-semibold">Edit</button>' +
+            '<button data-del="' + esc(p.id) + '" class="bg-red-100 text-red-700 px-2.5 py-1 rounded text-xs font-semibold">Del</button>' +
+          '</div>' +
+        '</div>'
+      ).join('') || '<p class="text-stone-500 text-xs col-span-full py-2">इस कैटेगरी में कोई प्रोडक्ट नहीं है।</p>';
+    }
+
+    document.getElementById('product-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        let img = '';
+        const f = document.getElementById('p-img-file').files[0];
+        if (f) img = await compressImage(f);
+        await api('/api/admin/products', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('p-name').value.trim(),
+            category: document.getElementById('p-cat').value,
+            price: Number(document.getElementById('p-price').value),
+            weight: Number(document.getElementById('p-weight').value),
+            img
+          })
+        });
+        e.target.reset(); document.getElementById('p-weight').value = '1.0'; refresh();
+      } catch (err) { alert(err.message); }
+    });
+
+    document.getElementById('admin-products-list').addEventListener('click', async e => {
+      const del = e.target.closest('[data-del]');
+      const edt = e.target.closest('[data-edit]');
+      if (del && confirm('यह प्रोडक्ट डिलीट करें?')) {
+        try { await api('/api/admin/products/' + del.getAttribute('data-del'), { method: 'DELETE' }); refresh(); } catch (err) { alert(err.message); }
+      }
+      if (edt) {
+        const p = products.find(x => x.id === edt.getAttribute('data-edit'));
+        if (!p) return;
+        document.getElementById('edit-id').value = p.id;
+        document.getElementById('edit-name').value = p.name;
+        document.getElementById('edit-cat').value = p.category || 'poshak';
+        document.getElementById('edit-price').value = p.price;
+        document.getElementById('edit-weight').value = p.weight;
+        document.getElementById('edit-img-file').value = '';
+        document.getElementById('edit-modal').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('edit-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        const id = document.getElementById('edit-id').value;
+        const body = {
+          name: document.getElementById('edit-name').value.trim(),
+          category: document.getElementById('edit-cat').value,
+          price: Number(document.getElementById('edit-price').value),
+          weight: Number(document.getElementById('edit-weight').value)
+        };
+        const f = document.getElementById('edit-img-file').files[0];
+        if (f) body.img = await compressImage(f);
+        await api('/api/admin/products/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(body) });
+        document.getElementById('edit-modal').classList.add('hidden');
+        refresh();
+      } catch (err) { alert(err.message); }
+    });
 
     function renderOrders() {
       const q = document.getElementById('order-search').value.trim().toLowerCase();

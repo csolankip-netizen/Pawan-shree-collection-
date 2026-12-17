@@ -27,13 +27,24 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+  <main class="max-w-6xl mx-auto w-full px-4 py-5 flex-1">
     <section id="view-store">
-      <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-2xl p-6 mb-6 border border-amber-200">
+      <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-2xl p-5 mb-4 border border-amber-200">
         <span class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी</span>
-        <h2 class="text-2xl sm:text-3xl font-bold text-rose-950">रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन</h2>
+        <h2 id="cat-heading" class="text-2xl sm:text-3xl font-bold text-rose-950">रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन</h2>
         <p class="text-sm text-stone-700 mt-1">पूरे भारत में फ्री होम डिलीवरी एवं सुरक्षित ऑनलाइन पेमेंट।</p>
       </div>
+
+      <!-- Category Navigation Tabs (Shareable links via ?category=...) -->
+      <div id="cat-tabs" class="flex flex-wrap gap-2 mb-5">
+        <button type="button" data-cat="all" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-rose-800 text-white border border-rose-800">सभी</button>
+        <button type="button" data-cat="poshak" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300">पोशाक</button>
+        <button type="button" data-cat="saree" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300">साड़ी</button>
+        <button type="button" data-cat="lehenga" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300">लहंगा / ब्लाउज</button>
+        <button type="button" data-cat="odhni" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300">ओढ़नी</button>
+        <button type="button" data-cat="suit" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300">सूट / बेस</button>
+      </div>
+
       <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <p class="text-stone-500 text-sm col-span-full text-center py-8">कलेक्शन लोड हो रहा है...</p>
       </div>
@@ -111,6 +122,19 @@
 
   <script>
     const PAY_BTN_TEXT = 'सुरक्षित पेमेंट करें (UPI / Card / NetBanking)';
+    const CAT_LABELS = {
+      all: 'रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन',
+      poshak: 'राजपूती पोशाक कलेक्शन',
+      saree: 'साड़ी कलेक्शन',
+      lehenga: 'लहंगा एवं ब्लाउज कलेक्शन',
+      odhni: 'ओढ़नी कलेक्शन',
+      suit: 'कुर्ती कांचली / कॉटन सूट व बेस'
+    };
+    const CAT_BADGE = { poshak: 'पोशाक', saree: 'साड़ी', lehenga: 'लहंगा/ब्लाउज', odhni: 'ओढ़नी', suit: 'सूट/बेस' };
+
+    let activeCat = new URLSearchParams(location.search).get('category') || 'all';
+    if (!CAT_LABELS[activeCat]) activeCat = 'all';
+
     let products = [], selectedProduct = null, cfSdkPromise = null;
     let authMode = 'login';
     let custToken = localStorage.getItem('ps_cust_token') || '';
@@ -137,6 +161,26 @@
     document.getElementById('tab-account').addEventListener('click', () => showView('account'));
     document.getElementById('close-checkout').addEventListener('click', () => document.getElementById('checkout-modal').classList.add('hidden'));
 
+    function setCategory(cat, pushUrl = true) {
+      activeCat = CAT_LABELS[cat] ? cat : 'all';
+      document.getElementById('cat-heading').textContent = CAT_LABELS[activeCat];
+      document.querySelectorAll('#cat-tabs [data-cat]').forEach(btn => {
+        const isOn = btn.getAttribute('data-cat') === activeCat;
+        btn.className = isOn
+          ? 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-rose-800 text-white border border-rose-800'
+          : 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300';
+      });
+      if (pushUrl) {
+        const url = activeCat === 'all' ? '/' : '/?category=' + encodeURIComponent(activeCat);
+        history.replaceState(null, '', url);
+      }
+      loadProducts();
+    }
+    document.getElementById('cat-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if (btn) setCategory(btn.getAttribute('data-cat'));
+    });
+
     function setAuthMode(mode) {
       authMode = mode;
       const isReg = mode === 'register';
@@ -157,8 +201,7 @@
       const name = document.getElementById('auth-name').value.trim();
       const msg = document.getElementById('auth-msg');
       const btn = document.getElementById('auth-submit-btn');
-      msg.classList.add('hidden');
-      btn.disabled = true;
+      msg.classList.add('hidden'); btn.disabled = true;
       try {
         const url = authMode === 'register' ? '/api/customer/register' : '/api/customer/login';
         const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, password, name }) });
@@ -168,15 +211,9 @@
         localStorage.setItem('ps_cust_token', custToken);
         localStorage.setItem('ps_cust_phone', custPhone);
         localStorage.setItem('ps_cust_name', custName);
-        e.target.reset();
-        updateAccountBtn();
-        renderAccount();
-      } catch (err) {
-        msg.textContent = err.message;
-        msg.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-      }
+        e.target.reset(); updateAccountBtn(); renderAccount();
+      } catch (err) { msg.textContent = err.message; msg.classList.remove('hidden'); }
+      finally { btn.disabled = false; }
     });
 
     document.getElementById('cust-logout-btn').addEventListener('click', async () => {
@@ -212,11 +249,20 @@
 
     async function loadProducts() {
       const grid = document.getElementById('products-grid');
+      grid.innerHTML = '<p class="text-stone-500 text-sm col-span-full text-center py-6">लोड हो रहा है...</p>';
       try {
-        products = await fetch('/api/products').then(r => r.json());
+        const q = activeCat && activeCat !== 'all' ? '?category=' + encodeURIComponent(activeCat) : '';
+        products = await fetch('/api/products' + q).then(r => r.json());
+        if (!products.length) {
+          grid.innerHTML = '<p class="text-stone-500 text-sm col-span-full text-center py-8">इस कैटेगरी में अभी कोई आइटम नहीं जोड़ा गया है।</p>';
+          return;
+        }
         grid.innerHTML = products.map(p =>
           '<div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-200 flex flex-col">' +
-            '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" class="w-full h-64 object-cover bg-amber-50">' +
+            '<div class="relative">' +
+              '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" class="w-full h-64 object-cover bg-amber-50">' +
+              '<span class="absolute top-2 left-2 bg-rose-900/85 text-amber-100 text-[11px] px-2.5 py-0.5 rounded-full">' + esc(CAT_BADGE[p.category] || 'पोशाक') + '</span>' +
+            '</div>' +
             '<div class="p-4 flex-1 flex flex-col justify-between">' +
               '<h3 class="font-bold text-rose-950">' + esc(p.name) + '</h3>' +
               '<div class="mt-4">' +
@@ -298,7 +344,7 @@
     document.getElementById('track-btn').addEventListener('click', trackOrder);
 
     updateAccountBtn();
-    loadProducts();
+    setCategory(activeCat, false);
   </script>
 </body>
 </html>
