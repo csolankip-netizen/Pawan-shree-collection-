@@ -12,7 +12,7 @@
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v11.1</h1>
+      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v11.3</h1>
       <div class="flex items-center gap-2">
         <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
         <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 px-3 py-1.5 rounded-lg">लॉग आउट</button>
@@ -91,7 +91,7 @@
       <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
         <div class="p-4 border-b space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक • COD • 4x6 Photo Label)</h3>
+            <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक • COD • B&amp;W Thermal Label)</h3>
             <div class="flex flex-wrap gap-2">
               <input id="order-search" type="text" placeholder="Order ID / नाम / नंबर खोजें..." class="border rounded-lg px-2.5 py-1 text-xs">
               <button type="button" id="export-csv-btn" class="text-xs bg-emerald-700 text-white px-3 py-1 rounded-full font-semibold">CSV डाउनलोड</button>
@@ -167,98 +167,137 @@
 
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
 
-    // Open 4x6 Printable Parcel Label with Pawan Shree Collection Logo + Dress Photo
+    // Pure Black & White 4x6 Thermal Label (PS360 Barcodes + B&W Logo + Grayscale High-Contrast Dress Photo)
     function openParcelLabel(orderId) {
       const o = orders.find(x => x.orderId === orderId);
       if (!o) return;
       const prod = products.find(p => p.id === o.productId);
       const dressImg = (prod && prod.img) ? prod.img : '';
       const isCod = o.paymentStatus === 'COD' || o.paymentMethod === 'COD';
-      const payText = isCod ? ('COD • ₹' + o.amount) : ('PREPAID / PAID • ₹' + o.amount);
-      const payBg = isCod ? '#fef3c7' : '#d1fae5';
-      const payFg = isCod ? '#92400e' : '#065f46';
+      const payText = isCod ? ('COD - ₹' + o.amount) : ('PREPAID - ₹' + o.amount);
+      const awbCode = String(o.awb || o.orderId || 'PS000').trim();
+      const coidCode = String(o.orderId || 'PS000').trim();
+      const weightKg = Number(o.weight) || 1;
+      const weightG = Math.round(weightKg * 1000);
 
-      const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 80 80">
-        <rect width="80" height="80" rx="14" fill="#881337"/>
-        <rect x="6" y="6" width="68" height="68" rx="10" fill="none" stroke="#fde68a" stroke-width="2.5"/>
-        <text x="40" y="45" text-anchor="middle" fill="#fde68a" font-family="serif" font-size="30" font-weight="bold">PS</text>
-        <text x="40" y="62" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="9" letter-spacing="1">COLLECTION</text>
+      // Pure monochrome high-contrast logo (white bg, thick black border, bold black text)
+      const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 80 80">
+        <rect x="2" y="2" width="76" height="76" rx="12" fill="#fff" stroke="#000" stroke-width="5"/>
+        <rect x="8" y="8" width="64" height="64" rx="7" fill="none" stroke="#000" stroke-width="2"/>
+        <text x="40" y="46" text-anchor="middle" fill="#000" font-family="Georgia, serif" font-size="31" font-weight="bold">PS</text>
+        <text x="40" y="63" text-anchor="middle" fill="#000" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" letter-spacing="0.8">COLLECTION</text>
       </svg>`;
 
-      const w = window.open('', '_blank', 'width=460,height=700');
+      const w = window.open('', '_blank', 'width=460,height=760');
       if (!w) { alert('कृपया Pop-up allow करें ताकि Label खुल सके।'); return; }
       w.document.write(`<!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <title>Label ${esc(o.orderId)} - Pawan Shree Collection</title>
+  <title>Label ${esc(awbCode)} - Pawan Shree Collection</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
   <style>
-    @page { size: 4in 6in; margin: 0.15in; }
-    * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; }
-    body { margin: 0; padding: 10px; background: #f3f4f6; display: flex; flex-direction: column; align-items: center; }
-    .label { width: 3.7in; min-height: 5.5in; background: #fff; border: 2px solid #000; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
-    .head { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #000; padding-bottom: 8px; }
-    .brand h2 { margin: 0; font-size: 16px; color: #881337; }
-    .brand p { margin: 2px 0 0; font-size: 10px; color: #333; }
-    .badge { text-align: center; font-weight: bold; font-size: 13px; padding: 6px; border: 1.5px solid #000; margin: 8px 0; background: ${payBg}; color: ${payFg}; }
-    .box { border: 1.5px solid #000; padding: 7px; margin-bottom: 8px; font-size: 11px; line-height: 1.35; }
-    .box-title { font-size: 9px; font-weight: bold; text-transform: uppercase; color: #555; margin-bottom: 3px; }
-    .item-row { display: flex; gap: 10px; align-items: center; }
-    .dress-img { width: 92px; height: 110px; object-fit: cover; border: 1.5px solid #000; border-radius: 4px; background: #fafafa; }
+    @page { size: 4in 6in; margin: 0.1in; }
+    * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #000; }
+    body { margin: 0; padding: 10px; background: #fff; display: flex; flex-direction: column; align-items: center; }
+    .label { width: 3.8in; min-height: 5.7in; background: #fff; border: 2px solid #000; display: flex; flex-direction: column; justify-content: space-between; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1.5px solid #000; font-size: 11px; font-weight: bold; }
+    .pay-tag { border: 2px solid #000; padding: 1px 6px; font-weight: 900; background: ${isCod ? '#000' : '#fff'}; color: ${isCod ? '#fff' : '#000'}; }
+    .bc-wrap { text-align: center; padding: 4px 6px 2px; background: #fff; }
+    .bc-wrap svg { max-width: 100%; height: 54px; }
+    .awb-meta { display: flex; justify-content: space-between; align-items: center; padding: 2px 10px 6px; font-size: 11px; font-weight: bold; }
+    .ps360 { background: #000; color: #fff; text-align: center; font-size: 24px; font-weight: 900; letter-spacing: 2px; padding: 4px 0; }
+    .seller-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1.5px solid #000; font-size: 10.5px; line-height: 1.3; }
+    .cust-box { padding: 7px 8px; border-bottom: 1.5px solid #000; font-size: 11px; line-height: 1.35; }
+    .prod-box { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-bottom: 1.5px solid #000; font-size: 10.5px; }
+    .dress-img { width: 72px; height: 86px; object-fit: cover; border: 1.5px solid #000; flex-shrink: 0; filter: grayscale(100%) contrast(1.25); }
+    .foot { padding: 4px 8px 6px; font-size: 9px; text-align: center; line-height: 1.3; border-top: 1.5px solid #000; }
     .no-print { margin-top: 10px; display: flex; gap: 8px; }
-    .btn { padding: 8px 16px; background: #881337; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn { padding: 8px 16px; background: #000; color: #fff; border: 1.5px solid #000; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn-outline { background: #fff; color: #000; }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { padding: 0; }
       .no-print { display: none; }
       .label { width: 100%; border: 2px solid #000; }
+      .ps360, .pay-tag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
 <body>
   <div class="label">
     <div>
-      <div class="head">
+      <div class="top-bar">
+        <span>PS Courier</span>
+        <span class="pay-tag">${esc(payText)}</span>
+        <span>Pawan shree</span>
+      </div>
+
+      <div class="bc-wrap">
+        <svg id="awb-barcode"></svg>
+      </div>
+      <div class="awb-meta">
+        <span>#Box: 1</span>
+        <span style="font-size:13px; font-family:monospace;">${esc(awbCode)}</span>
+        <span>${weightG}g (${weightKg}kg)</span>
+      </div>
+
+      <div class="ps360">PS360</div>
+
+      <div class="seller-row">
         <div>${logoSvg}</div>
-        <div class="brand">
-          <h2>Pawan Shree Collection</h2>
-          <p>पवन श्री कलेक्शन • Main Bazaar<br>Peepaliya Kalan, Pali (Raj.) 306307<br>Ph: 9001495411</p>
+        <div>
+          <strong>Pawan Shree Collection (पवन श्री कलेक्शन)</strong><br>
+          Monika Saree Center, Main Bazaar<br>
+          Peepaliya Kalan, Pali (Raj.) - <strong>306307</strong> | Ph: 9001495411
         </div>
       </div>
 
-      <div class="badge">${esc(payText)}</div>
-
-      <div class="box">
-        <div class="box-title">SHIP TO (ग्राहक का पता)</div>
+      <div class="cust-box">
+        <div style="font-size:9px; font-weight:bold;">CUSTOMER (SHIP TO):</div>
         <div style="font-size:13px; font-weight:bold;">${esc(o.customerName)}</div>
-        <div><strong>Mob:</strong> ${esc(o.customerPhone)}</div>
         <div>${esc(o.address)}</div>
-        <div>${esc(o.city)}, ${esc(o.state)} - <strong>${esc(o.pincode)}</strong></div>
+        <div>${esc(o.city)}, ${esc(o.state)}</div>
+        <div><strong>Phone:</strong> ${esc(o.customerPhone)} &nbsp;|&nbsp; <strong>PIN: ${esc(o.pincode)}</strong></div>
       </div>
 
-      <div class="box">
-        <div class="box-title">PRODUCT &amp; DRESS PHOTO</div>
-        <div class="item-row">
-          ${dressImg ? `<img class="dress-img" src="${esc(dressImg)}" alt="Dress Photo" />` : `<div class="dress-img" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#777;">No Photo</div>`}
-          <div style="flex:1;">
-            <div style="font-weight:bold; font-size:12px;">${esc(o.productName)}</div>
-            <div style="margin-top:4px;"><strong>Order ID:</strong> ${esc(o.orderId)}</div>
-            <div><strong>Weight:</strong> ${esc(o.weight || 1.0)} kg</div>
-            <div><strong>AWB:</strong> ${esc(o.awb || 'Not Booked')}</div>
-          </div>
+      <div class="prod-box">
+        ${dressImg ? `<img class="dress-img" src="${esc(dressImg)}" alt="Dress" />` : `<div class="dress-img" style="display:flex;align-items:center;justify-content:center;font-size:9px;">No Photo</div>`}
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:bold; font-size:11.5px;">${esc(o.productName)}</div>
+          <div style="margin-top:3px;"><strong>COID:</strong> ${esc(coidCode)} &nbsp;|&nbsp; <strong>Qty:</strong> 1</div>
+          <div><strong>Weight:</strong> ${weightKg} kg &nbsp;|&nbsp; <strong>Value:</strong> ₹${esc(o.amount)}</div>
         </div>
+      </div>
+
+      <div class="bc-wrap" style="padding-top:6px;">
+        <svg id="coid-barcode" style="height:40px;"></svg>
+        <div style="font-size:10px; font-weight:bold; font-family:monospace; margin-top:1px;">COID: ${esc(coidCode)}</div>
       </div>
     </div>
 
-    <div style="border-top:1.5px dashed #000; padding-top:6px; font-size:9.5px; text-align:center;">
-      <strong>Unboxing Video Mandatory for Exchange/Claim</strong><br>
-      Thank you for shopping with Pawan Shree Collection!
+    <div class="foot">
+      <strong>Return Address:</strong> Pawan Shree Collection, Monika Saree Center - 306307<br>
+      <strong>Unboxing Video Mandatory for Exchange/Claim.</strong>
     </div>
   </div>
 
   <div class="no-print">
     <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
-    <button class="btn" style="background:#444;" onclick="window.close()">बंद करें</button>
+    <button class="btn btn-outline" onclick="window.close()">बंद करें</button>
   </div>
+
+  <script>
+    window.addEventListener('load', function() {
+      try {
+        JsBarcode("#awb-barcode", ${JSON.stringify(awbCode)}, {
+          format: "CODE128", lineColor: "#000", width: 2, height: 50, displayValue: false, margin: 4
+        });
+        JsBarcode("#coid-barcode", ${JSON.stringify(coidCode)}, {
+          format: "CODE128", lineColor: "#000", width: 1.8, height: 36, displayValue: false, margin: 2
+        });
+      } catch (e) { console.error(e); }
+    });
+  <\/script>
 </body>
 </html>`);
       w.document.close();
