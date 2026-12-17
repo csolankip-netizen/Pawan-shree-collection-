@@ -95,7 +95,6 @@
     let products = [];
     let selectedProduct = null;
 
-    // Escape any user or server text before putting it into HTML
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -176,7 +175,7 @@
       const btn = document.getElementById('pay-submit-btn');
       const fd = new FormData(e.target);
       const body = Object.fromEntries(fd.entries());
-      body.productId = selectedProduct.id; // price is decided on the server
+      body.productId = selectedProduct.id;
 
       btn.disabled = true;
       btn.textContent = 'प्रोसेस हो रहा है...';
@@ -199,7 +198,6 @@
       }
 
       if (data.paymentMode === 'LIVE' && data.paymentSessionId) {
-        // Hand over to Cashfree's checkout; the page returns with ?order_id=...
         try {
           const cashfree = Cashfree({ mode: data.cfMode || 'sandbox' });
           cashfree.checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: '_self' });
@@ -211,7 +209,6 @@
         return;
       }
 
-      // Demo mode: nothing was charged, so say so plainly
       closeCheckout();
       e.target.reset();
       btn.disabled = false;
@@ -219,7 +216,7 @@
       alert(`डेमो ऑर्डर बना: ${data.orderId}\nकोई पेमेंट नहीं हुआ है (टेस्ट मोड)।`);
       document.getElementById('quick-track-input').value = data.orderId;
       trackOrder('quick');
-    }
+    });
 
     async function trackOrder(mode) {
       const inputId = mode === 'quick' ? 'quick-track-input' : 'track-input';
@@ -256,7 +253,6 @@
       if (mode) trackOrder(mode);
     });
 
-    // Returning from Cashfree: confirm the payment, then show the order
     async function handleReturn() {
       const params = new URLSearchParams(location.search);
       const oid = params.get('order_id');
