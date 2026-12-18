@@ -9,44 +9,119 @@
   <style>
     body { font-family: 'Noto Sans Devanagari', sans-serif; }
     .royal-font { font-family: 'Playfair Display', serif; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .splash-spin { animation: spin 1s linear infinite; }
   </style>
 </head>
 <body class="bg-amber-50/40 text-stone-800 min-h-screen flex flex-col">
 
+  <!-- Custom Pawan Shree Collection Logo Splash / Loading Screen -->
+  <div id="ps-splash" class="fixed inset-0 z-[100] bg-gradient-to-br from-rose-950 via-rose-900 to-red-950 flex flex-col items-center justify-center text-amber-100 transition-opacity duration-300">
+    <svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 80 80" class="mb-4 drop-shadow-lg">
+      <rect x="2" y="2" width="76" height="76" rx="14" fill="#881337" stroke="#fde68a" stroke-width="3"/>
+      <rect x="8" y="8" width="64" height="64" rx="10" fill="none" stroke="#fde68a" stroke-width="1.5" opacity="0.8"/>
+      <text x="40" y="46" text-anchor="middle" fill="#fde68a" font-family="Georgia, serif" font-size="30" font-weight="bold">PS</text>
+      <text x="40" y="62" text-anchor="middle" fill="#fef3c7" font-family="Arial, sans-serif" font-size="8.5" letter-spacing="1">COLLECTION</text>
+    </svg>
+    <h2 class="text-xl font-bold royal-font tracking-wide">Pawan Shree Collection</h2>
+    <p class="text-xs text-amber-200/90 mt-1 mb-4">कलेक्शन लोड हो रहा है...</p>
+    <div class="w-7 h-7 border-2 border-amber-300/30 border-t-amber-300 rounded-full splash-spin"></div>
+  </div>
+
+  <!-- Header with Hamburger Menu + Cart Button -->
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold royal-font tracking-wide">Pawan Shree Collection</h1>
-        <p class="text-xs text-amber-200">पवन श्री कलेक्शन • Main Bazaar, पीपलिया कलां (306307)</p>
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="menu-open-btn" aria-label="Menu" class="p-2 rounded-lg bg-rose-800/80 hover:bg-rose-700 border border-amber-300/40 text-lg leading-none shrink-0">☰</button>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-2xl font-bold royal-font tracking-wide truncate">Pawan Shree Collection</h1>
+          <p class="text-[11px] text-amber-200 truncate">Main Bazaar, पीपलिया कलां (306307)</p>
+        </div>
       </div>
-      <div class="flex items-center gap-1.5 text-xs sm:text-sm">
-        <button type="button" id="tab-store" class="px-3 py-1.5 rounded-lg bg-amber-400 text-rose-950 font-semibold">स्टोरफ्रंट</button>
-        <button type="button" id="tab-track" class="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40">ट्रैक ऑर्डर</button>
-        <button type="button" id="tab-account" class="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40">लॉगिन</button>
+      <div class="flex items-center gap-1.5 text-xs sm:text-sm shrink-0">
+        <button type="button" id="cart-open-btn" class="relative px-2.5 py-1.5 rounded-lg bg-amber-400 text-rose-950 font-bold flex items-center gap-1">
+          <span>🛒</span>
+          <span class="hidden sm:inline">कार्ट</span>
+          <span id="cart-badge" class="bg-rose-900 text-amber-50 text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button type="button" id="tab-account" class="px-2.5 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40">लॉगिन</button>
       </div>
     </div>
   </header>
 
+  <!-- Slide-Out Hamburger Menu Drawer -->
+  <div id="menu-drawer" class="hidden fixed inset-0 z-50 flex">
+    <div id="menu-backdrop" class="fixed inset-0 bg-black/50"></div>
+    <aside class="relative w-72 max-w-[82vw] bg-white h-full shadow-2xl flex flex-col z-10 overflow-y-auto">
+      <div class="bg-rose-900 text-amber-50 p-4 flex justify-between items-center">
+        <div>
+          <p class="font-bold royal-font text-lg">Pawan Shree</p>
+          <p class="text-[11px] text-amber-200">मेन्यू (Menu)</p>
+        </div>
+        <button type="button" id="menu-close-btn" class="text-2xl leading-none px-1">&times;</button>
+      </div>
+      <nav class="p-3 space-y-1 text-sm font-semibold text-rose-950 flex-1">
+        <button type="button" data-nav="store" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-amber-50">🏠 होम / स्टोरफ्रंट</button>
+        <button type="button" data-nav="track" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-amber-50">📦 ऑर्डर ट्रैक करें</button>
+        <button type="button" data-nav="account" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-amber-50">👤 मेरे ऑर्डर्स / लॉगिन</button>
+        <button type="button" id="menu-cart-btn" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-amber-50">🛒 मेरा कार्ट (Cart)</button>
+        <div class="border-t my-2 pt-2">
+          <p class="px-3 text-[11px] text-stone-500 uppercase mb-1">कैटेगरी</p>
+          <button type="button" data-mcat="all" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">सभी आइटम्स</button>
+          <button type="button" data-mcat="poshak" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">राजपूती पोशाक</button>
+          <button type="button" data-mcat="saree" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">साड़ी कलेक्शन</button>
+          <button type="button" data-mcat="lehenga" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">लहंगा / ब्लाउज</button>
+          <button type="button" data-mcat="odhni" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">ओढ़नी कलेक्शन</button>
+          <button type="button" data-mcat="suit" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">सूट / बेस</button>
+        </div>
+        <div class="border-t my-2 pt-2">
+          <p class="px-3 text-[11px] text-stone-500 uppercase mb-1">जानकारी &amp; पॉलिसी</p>
+          <button type="button" data-policy="about" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">About &amp; Contact Us</button>
+          <button type="button" data-policy="shipping" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">Shipping Policy</button>
+          <button type="button" data-policy="refund" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">Return &amp; Refund Policy</button>
+          <button type="button" data-policy="privacy" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">Privacy Policy</button>
+          <button type="button" data-policy="terms" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">Terms &amp; Conditions</button>
+        </div>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Cart Slide-Out Drawer -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-50 flex justify-end">
+    <div id="cart-backdrop" class="fixed inset-0 bg-black/50"></div>
+    <aside class="relative w-80 max-w-[90vw] bg-white h-full shadow-2xl flex flex-col z-10">
+      <div class="bg-rose-900 text-amber-50 p-4 flex justify-between items-center">
+        <h3 class="font-bold text-lg">🛒 मेरा कार्ट (Cart)</h3>
+        <button type="button" id="cart-close-btn" class="text-2xl leading-none px-1">&times;</button>
+      </div>
+      <div id="cart-items-list" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-sm"></div>
+      <div class="border-t p-4 bg-amber-50/60 space-y-2.5">
+        <div class="flex justify-between font-bold text-rose-950">
+          <span>कुल राशि (Total):</span>
+          <span id="cart-total">₹0</span>
+        </div>
+        <button type="button" id="cart-checkout-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm">चेकआउट करें (Proceed to Checkout)</button>
+      </div>
+    </aside>
+  </div>
+
   <main class="max-w-6xl mx-auto w-full px-4 py-5 flex-1">
     <section id="view-store">
-      <!-- Dynamic Hero Banner (Supports Text + Photo OR Video) -->
       <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-2xl overflow-hidden mb-4 border border-amber-200">
         <div id="banner-media-slot" class="hidden w-full max-h-80 overflow-hidden bg-black"></div>
         <div class="p-5">
-          <span id="store-banner" class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी • COD उपलब्ध</span>
+          <span id="store-banner" class="inline-block bg-rose-800 text-amber-100 text-xs px-2.5 py-1 rounded-full mb-2">FIXED PRICE • एक दाम, सही दाम • फ्री होम डिलीवरी • COD (₹50 एडवांस)</span>
           <h2 id="cat-heading" class="text-2xl sm:text-3xl font-bold text-rose-950">रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन</h2>
-          <p class="text-sm text-stone-700 mt-1">पूरे भारत में फ्री होम डिलीवरी, कैश ऑन डिलीवरी (COD) एवं सुरक्षित ऑनलाइन पेमेंट।</p>
+          <p class="text-sm text-stone-700 mt-1">पूरे भारत में फ्री होम डिलीवरी। COD ऑर्डर के लिए ₹50 एडवांस पेमेंट ज़रूरी है (बाकी डिलीवरी पर)।</p>
         </div>
       </div>
 
-      <!-- Trust Badges -->
       <div class="grid grid-cols-3 gap-2 mb-4 text-center text-[11px] sm:text-xs font-semibold text-rose-950">
         <div class="bg-white border border-amber-200 rounded-xl py-2 px-1">✓ 100% ओरिजिनल क्वालिटी</div>
-        <div class="bg-white border border-amber-200 rounded-xl py-2 px-1">💵 COD &amp; ऑनलाइन पेमेंट</div>
+        <div class="bg-white border border-amber-200 rounded-xl py-2 px-1">💵 COD (₹50 एडवांस)</div>
         <div class="bg-white border border-amber-200 rounded-xl py-2 px-1">🚚 फ्री ऑल-इंडिया डिलीवरी</div>
       </div>
 
-      <!-- Category Navigation Tabs -->
       <div id="cat-tabs" class="flex flex-wrap gap-2 mb-3">
         <button type="button" data-cat="all" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-rose-800 text-white border border-rose-800">सभी</button>
         <button type="button" data-cat="poshak" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300">पोशाक</button>
@@ -56,7 +131,6 @@
         <button type="button" data-cat="suit" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300">सूट / बेस</button>
       </div>
 
-      <!-- Search & Sort -->
       <div class="flex flex-wrap gap-2 mb-5">
         <input id="store-search" type="text" placeholder="नाम से खोजें (जैसे पोशाक, गोटा पट्टी...)" class="flex-1 min-w-[200px] bg-white border border-amber-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
         <select id="store-sort" class="bg-white border border-amber-300 rounded-xl px-3 py-2 text-sm">
@@ -70,7 +144,6 @@
         <p class="text-stone-500 text-sm col-span-full text-center py-8">कलेक्शन लोड हो रहा है...</p>
       </div>
 
-      <!-- Instagram Feed Container -->
       <div id="insta-section" class="hidden mt-10 bg-white rounded-2xl border border-amber-200 p-4 sm:p-5 overflow-hidden">
         <h3 class="text-lg font-bold text-rose-950 text-center mb-3">Instagram पर हमारा लेटेस्ट कलेक्शन</h3>
         <div id="insta-embed-slot" class="w-full overflow-x-auto"></div>
@@ -137,7 +210,7 @@
     <span>💬 WhatsApp</span>
   </a>
 
-  <!-- Product Detail Modal (with Video Support) -->
+  <!-- Product Detail Modal -->
   <div id="detail-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="relative">
@@ -150,8 +223,11 @@
         <p id="det-price-row" class="text-lg font-bold text-emerald-700"></p>
         <p id="det-desc" class="text-sm text-stone-600 leading-relaxed"></p>
         <div id="det-video-wrap" class="hidden pt-1"></div>
-        <p class="text-xs text-stone-500">वजन (लगभग): <span id="det-weight"></span> kg • फ्री ऑल-इंडिया होम डिलीवरी • COD उपलब्ध</p>
-        <button type="button" id="det-buy-btn" class="w-full bg-rose-800 hover:bg-rose-900 text-white py-2.5 rounded-xl font-bold text-sm">अभी खरीदें (Buy Now)</button>
+        <p class="text-xs text-stone-500">वजन (लगभग): <span id="det-weight"></span> kg • फ्री ऑल-इंडिया डिलीवरी • COD (₹<span class="cod-adv-val">50</span> एडवांस)</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="det-cart-btn" class="bg-amber-400 hover:bg-amber-500 text-rose-950 py-2.5 rounded-xl font-bold text-sm">🛒 कार्ट में जोड़ें</button>
+          <button type="button" id="det-buy-btn" class="bg-rose-800 hover:bg-rose-900 text-white py-2.5 rounded-xl font-bold text-sm">अभी खरीदें</button>
+        </div>
       </div>
     </div>
   </div>
@@ -167,15 +243,15 @@
     </div>
   </div>
 
-  <!-- Checkout Modal -->
+  <!-- Checkout Modal (Single or Multi-Item Cart + ₹50 Advance COD) -->
   <div id="checkout-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
         <h3 class="text-lg font-bold text-rose-950">ऑर्डर कन्फर्म करें</h3>
         <button type="button" id="close-checkout" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
       </div>
-      <p id="checkout-product-name" class="text-sm font-semibold text-stone-700 mb-1"></p>
-      <p id="checkout-price-info" class="text-sm text-emerald-700 font-bold mb-4"></p>
+      <div id="checkout-summary" class="text-xs bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3 space-y-1"></div>
+      <p id="checkout-price-info" class="text-sm text-emerald-700 font-bold mb-3"></p>
       <form id="checkout-form" class="space-y-3 text-sm">
         <input required id="cust-name" name="customerName" placeholder="पूरा नाम" minlength="2" maxlength="80" class="w-full border rounded-lg px-3 py-2">
         <input required id="cust-phone" name="customerPhone" type="tel" placeholder="मोबाइल नंबर (10 अंक)" pattern="[6-9][0-9]{9}" maxlength="10" class="w-full border rounded-lg px-3 py-2">
@@ -189,22 +265,21 @@
           <p class="text-xs font-bold text-rose-950">पेमेंट का तरीका चुनें:</p>
           <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
             <input type="radio" name="paymentMethod" value="ONLINE" checked>
-            <span>💳 ऑनलाइन पेमेंट (UPI / Card / NetBanking)</span>
+            <span>💳 पूरा ऑनलाइन पेमेंट (UPI / Card / NetBanking)</span>
           </label>
-          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-            <input type="radio" name="paymentMethod" value="COD">
-            <span>💵 कैश ऑन डिलीवरी (Cash on Delivery - COD)</span>
+          <label class="flex items-start gap-2 text-xs font-semibold cursor-pointer">
+            <input type="radio" name="paymentMethod" value="COD" class="mt-0.5">
+            <span>💵 कैश ऑन डिलीवरी (COD) — <span class="text-rose-800">₹<span class="cod-adv-val">50</span> एडवांस अभी पे करें</span>, बाकी डिलीवरी पर दें</span>
           </label>
         </div>
+        <p id="cod-note-box" class="hidden text-[11px] bg-rose-50 border border-rose-200 text-rose-900 rounded-lg p-2.5 font-semibold"></p>
         <p id="checkout-msg" class="hidden text-xs font-semibold text-rose-700"></p>
-        <button type="submit" id="pay-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">सुरक्षित पेमेंट करें (UPI / Card / NetBanking)</button>
+        <button type="submit" id="pay-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold shadow">सुरक्षित पेमेंट करें</button>
       </form>
     </div>
   </div>
 
   <script>
-    const PAY_ONLINE_TEXT = 'सुरक्षित पेमेंट करें (UPI / Card / NetBanking)';
-    const PAY_COD_TEXT = 'ऑर्डर कन्फर्म करें (Cash on Delivery)';
     const CAT_LABELS = {
       all: 'रॉयल राजपूती पोशाक एवं ट्रेडिशनल कलेक्शन',
       poshak: 'राजपूती पोशाक कलेक्शन',
@@ -216,53 +291,155 @@
     const CAT_BADGE = { poshak: 'पोशाक', saree: 'साड़ी', lehenga: 'लहंगा/ब्लाउज', odhni: 'ओढ़नी', suit: 'सूट/बेस' };
     const POLICIES = {
       about: { title: 'About & Contact Us', body: '<p><strong>Pawan Shree Collection (पवन श्री कलेक्शन)</strong> राजस्थानी एथनिक वियर का भरोसेमंद रिटेल एवं ऑनलाइन स्टोर है।</p><p><strong>पता:</strong> Main Bazaar, Peepaliya Kalan, Pali, Rajasthan - 306307</p><p><strong>मोबाइल / WhatsApp:</strong> +91 9001495411</p>' },
-      shipping: { title: 'Shipping & Delivery Policy', body: '<p>• सभी ऑर्डर्स (ऑनलाइन एवं COD) पर पूरे भारत में <strong>फ्री होम डिलीवरी</strong> उपलब्ध है।</p><p>• ऑर्डर कन्फर्म होने के <strong>24 से 48 घंटे</strong> में डिस्पैच।</p>' },
-      refund: { title: 'Return, Refund & Cancellation Policy', body: '<p>• डिलीवरी के <strong>48 घंटे</strong> के अंदर <strong>ओपनिंग वीडियो (Unboxing Video)</strong> के साथ WhatsApp (9001495411) पर संपर्क करें।</p>' },
+      shipping: { title: 'Shipping & Delivery Policy', body: '<p>• सभी ऑर्डर्स पर पूरे भारत में <strong>फ्री होम डिलीवरी</strong> उपलब्ध है।</p><p>• ऑर्डर कन्फर्म होने के <strong>24 से 48 घंटे</strong> में डिस्पैच।</p>' },
+      refund: { title: 'Return, Refund & Cancellation Policy', body: '<p>• COD के लिए लिया गया <strong>₹50 एडवांस</strong> नॉन-रिफंडेबल है यदि कस्टमर पार्सल लेने से मना करता है।</p><p>• डिलीवरी के <strong>48 घंटे</strong> के अंदर <strong>ओपनिंग वीडियो (Unboxing Video)</strong> के साथ WhatsApp (9001495411) पर संपर्क करें।</p>' },
       privacy: { title: 'Privacy Policy', body: '<p>आपका नाम, नंबर और पता केवल डिलीवरी के लिए उपयोग किया जाता है।</p>' },
       terms: { title: 'Terms & Conditions', body: '<p>• सभी दाम FIXED PRICE हैं। सभी विवाद Pali (Rajasthan) न्यायक्षेत्र के अधीन होंगे।</p>' }
     };
 
     let activeCat = new URLSearchParams(location.search).get('category') || 'all';
     if (!CAT_LABELS[activeCat]) activeCat = 'all';
-    let allProducts = [], selectedProduct = null, cfSdkPromise = null, authMode = 'login';
+    let allProducts = [], selectedProduct = null, checkoutItems = [], codAdvanceRs = 50, cfSdkPromise = null, authMode = 'login';
     let custToken = localStorage.getItem('ps_cust_token') || '';
     let custPhone = localStorage.getItem('ps_cust_phone') || '';
     let custName = localStorage.getItem('ps_cust_name') || '';
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem('ps_cart') || '[]'); } catch { cart = []; }
+    if (!Array.isArray(cart)) cart = [];
 
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
     function updateAccountBtn() { document.getElementById('tab-account').textContent = custToken ? 'मेरे ऑर्डर्स' : 'लॉगिन'; }
+
+    function hideSplash() {
+      const s = document.getElementById('ps-splash');
+      if (!s) return;
+      s.style.opacity = '0';
+      setTimeout(() => s.classList.add('hidden'), 320);
+    }
+
+    function saveCart() {
+      localStorage.setItem('ps_cart', JSON.stringify(cart));
+      const count = cart.reduce((a, b) => a + (b.qty || 1), 0);
+      document.getElementById('cart-badge').textContent = count;
+      renderCartDrawer();
+    }
+
+    function addToCart(productId) {
+      const p = allProducts.find(x => x.id === productId);
+      if (!p || p.inStock === false) return;
+      const existing = cart.find(c => c.productId === productId);
+      if (existing) existing.qty = Math.min(20, (existing.qty || 1) + 1);
+      else cart.push({ productId, qty: 1 });
+      saveCart();
+      document.getElementById('cart-drawer').classList.remove('hidden');
+    }
+
+    function renderCartDrawer() {
+      const listEl = document.getElementById('cart-items-list');
+      let total = 0;
+      const valid = cart.map(c => ({ ...c, product: allProducts.find(p => p.id === c.productId) })).filter(x => x.product);
+      if (!valid.length) {
+        listEl.innerHTML = '<p class="text-stone-500 text-center py-8 text-xs">आपका कार्ट अभी खाली है।</p>';
+        document.getElementById('cart-total').textContent = '₹0';
+        return;
+      }
+      listEl.innerHTML = valid.map(x => {
+        const sub = x.product.price * x.qty;
+        total += sub;
+        return '<div class="flex gap-2.5 bg-amber-50/70 border border-amber-200 rounded-xl p-2">' +
+          '<img src="' + esc(x.product.img) + '" class="w-14 h-16 object-cover rounded-lg border shrink-0">' +
+          '<div class="flex-1 min-w-0">' +
+            '<p class="font-bold text-xs truncate text-rose-950">' + esc(x.product.name) + '</p>' +
+            '<p class="text-xs text-emerald-700 font-bold">₹' + esc(x.product.price) + ' × ' + x.qty + ' = ₹' + sub + '</p>' +
+            '<div class="flex items-center gap-2 mt-1">' +
+              '<button type="button" data-cdec="' + esc(x.productId) + '" class="w-6 h-6 bg-white border rounded font-bold">-</button>' +
+              '<span class="text-xs font-bold">' + x.qty + '</span>' +
+              '<button type="button" data-cinc="' + esc(x.productId) + '" class="w-6 h-6 bg-white border rounded font-bold">+</button>' +
+              '<button type="button" data-crem="' + esc(x.productId) + '" class="ml-auto text-[11px] text-red-600 font-semibold">हटाएँ</button>' +
+            '</div>' +
+          '</div></div>';
+      }).join('');
+      document.getElementById('cart-total').textContent = '₹' + total;
+    }
+
+    document.getElementById('cart-items-list').addEventListener('click', e => {
+      const dec = e.target.closest('[data-cdec]'), inc = e.target.closest('[data-cinc]'), rem = e.target.closest('[data-crem]');
+      if (dec) {
+        const it = cart.find(x => x.productId === dec.getAttribute('data-cdec'));
+        if (it) { it.qty -= 1; if (it.qty <= 0) cart = cart.filter(x => x !== it); saveCart(); }
+      }
+      if (inc) {
+        const it = cart.find(x => x.productId === inc.getAttribute('data-cinc'));
+        if (it) { it.qty = Math.min(20, it.qty + 1); saveCart(); }
+      }
+      if (rem) {
+        cart = cart.filter(x => x.productId !== rem.getAttribute('data-crem')); saveCart();
+      }
+    });
+
+    // Menu Drawer Controls
+    const menuDrawer = document.getElementById('menu-drawer');
+    document.getElementById('menu-open-btn').addEventListener('click', () => menuDrawer.classList.remove('hidden'));
+    document.getElementById('menu-close-btn').addEventListener('click', () => menuDrawer.classList.add('hidden'));
+    document.getElementById('menu-backdrop').addEventListener('click', () => menuDrawer.classList.add('hidden'));
+    document.getElementById('menu-cart-btn').addEventListener('click', () => {
+      menuDrawer.classList.add('hidden');
+      renderCartDrawer();
+      document.getElementById('cart-drawer').classList.remove('hidden');
+    });
+    document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
+      menuDrawer.classList.add('hidden');
+      showView(b.getAttribute('data-nav'));
+    }));
+    document.querySelectorAll('[data-mcat]').forEach(b => b.addEventListener('click', () => {
+      menuDrawer.classList.add('hidden');
+      showView('store');
+      setCategory(b.getAttribute('data-mcat'));
+    }));
+
+    // Cart Drawer Controls
+    const cartDrawer = document.getElementById('cart-drawer');
+    document.getElementById('cart-open-btn').addEventListener('click', () => { renderCartDrawer(); cartDrawer.classList.remove('hidden'); });
+    document.getElementById('cart-close-btn').addEventListener('click', () => cartDrawer.classList.add('hidden'));
+    document.getElementById('cart-backdrop').addEventListener('click', () => cartDrawer.classList.add('hidden'));
+    document.getElementById('cart-checkout-btn').addEventListener('click', () => {
+      const valid = cart.map(c => ({ ...c, product: allProducts.find(p => p.id === c.productId) })).filter(x => x.product && x.product.inStock !== false);
+      if (!valid.length) { alert('आपका कार्ट खाली है।'); return; }
+      cartDrawer.classList.add('hidden');
+      openCheckoutForItems(valid.map(x => ({ productId: x.product.id, name: x.product.name, price: x.product.price, qty: x.qty })));
+    });
 
     function buildVideoHtml(url) {
       const u = String(url || '').trim();
       if (!u) return '';
       const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-      if (yt) {
-        return '<iframe class="w-full aspect-video rounded-xl border" src="https://www.youtube.com/embed/' + encodeURIComponent(yt[1]) + '" allowfullscreen></iframe>';
-      }
-      if (/^https?:\/\//i.test(u)) {
-        return '<video class="w-full rounded-xl border max-h-72 bg-black" controls playsinline preload="metadata" src="' + esc(u) + '"></video>';
-      }
+      if (yt) return '<iframe class="w-full aspect-video rounded-xl border" src="https://www.youtube.com/embed/' + encodeURIComponent(yt[1]) + '" allowfullscreen></iframe>';
+      if (/^https?:\/\//i.test(u)) return '<video class="w-full rounded-xl border max-h-72 bg-black" controls playsinline preload="metadata" src="' + esc(u) + '"></video>';
       return '';
     }
 
-    document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
-      radio.addEventListener('change', () => {
-        const isCod = document.querySelector('input[name="paymentMethod"]:checked')?.value === 'COD';
-        document.getElementById('pay-submit-btn').textContent = isCod ? PAY_COD_TEXT : PAY_ONLINE_TEXT;
-      });
-    });
+    function updateCheckoutPayUI() {
+      const total = checkoutItems.reduce((a, b) => a + (b.price * b.qty), 0);
+      const isCod = document.querySelector('input[name="paymentMethod"]:checked')?.value === 'COD';
+      const noteEl = document.getElementById('cod-note-box');
+      const btn = document.getElementById('pay-submit-btn');
+      if (isCod) {
+        const adv = Math.min(codAdvanceRs, total);
+        const bal = Math.max(0, total - adv);
+        noteEl.textContent = 'COD कन्फर्म करने के लिए अभी ₹' + adv + ' ऑनलाइन पे करें। बाकी ₹' + bal + ' डिलीवरी के समय देना होगा।';
+        noteEl.classList.remove('hidden');
+        btn.textContent = '₹' + adv + ' एडवांस पे करें & COD कन्फर्म करें';
+      } else {
+        noteEl.classList.add('hidden');
+        btn.textContent = '₹' + total + ' सुरक्षित ऑनलाइन पेमेंट करें';
+      }
+    }
+    document.querySelectorAll('input[name="paymentMethod"]').forEach(r => r.addEventListener('change', updateCheckoutPayUI));
 
     function showView(tab) {
-      ['store','track','account'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('hidden', tab !== t);
-        document.getElementById('tab-' + t).className = tab === t
-          ? 'px-3 py-1.5 rounded-lg bg-amber-400 text-rose-950 font-semibold'
-          : 'px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 border border-amber-300/40';
-      });
+      ['store','track','account'].forEach(t => document.getElementById('view-' + t).classList.toggle('hidden', tab !== t));
       if (tab === 'account') renderAccount();
     }
-    document.getElementById('tab-store').addEventListener('click', () => showView('store'));
-    document.getElementById('tab-track').addEventListener('click', () => showView('track'));
     document.getElementById('tab-account').addEventListener('click', () => showView('account'));
     document.getElementById('close-checkout').addEventListener('click', () => document.getElementById('checkout-modal').classList.add('hidden'));
     document.getElementById('close-detail').addEventListener('click', () => {
@@ -273,6 +450,7 @@
 
     document.querySelectorAll('[data-policy]').forEach(btn => {
       btn.addEventListener('click', () => {
+        menuDrawer.classList.add('hidden');
         const p = POLICIES[btn.getAttribute('data-policy')];
         if (!p) return;
         document.getElementById('policy-title').textContent = p.title;
@@ -285,21 +463,19 @@
       try {
         const s = await fetch('/api/settings').then(r => r.json());
         if (s.bannerText) document.getElementById('store-banner').textContent = s.bannerText;
+        codAdvanceRs = Number(s.codAdvanceAmount) || 50;
+        document.querySelectorAll('.cod-adv-val').forEach(el => el.textContent = codAdvanceRs);
         const slot = document.getElementById('banner-media-slot');
         if (s.bannerMediaType === 'image' && s.bannerMediaUrl) {
           slot.innerHTML = '<img src="' + esc(s.bannerMediaUrl) + '" alt="Banner" class="w-full max-h-80 object-cover">';
           slot.classList.remove('hidden');
         } else if (s.bannerMediaType === 'video' && s.bannerMediaUrl) {
           const yt = String(s.bannerMediaUrl).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-          if (yt) {
-            slot.innerHTML = '<iframe class="w-full aspect-video max-h-80" src="https://www.youtube.com/embed/' + encodeURIComponent(yt[1]) + '?autoplay=1&mute=1&loop=1" allowfullscreen></iframe>';
-          } else {
-            slot.innerHTML = '<video class="w-full max-h-80 object-cover" autoplay muted loop playsinline controls src="' + esc(s.bannerMediaUrl) + '"></video>';
-          }
+          slot.innerHTML = yt
+            ? '<iframe class="w-full aspect-video max-h-80" src="https://www.youtube.com/embed/' + encodeURIComponent(yt[1]) + '?autoplay=1&mute=1&loop=1" allowfullscreen></iframe>'
+            : '<video class="w-full max-h-80 object-cover" autoplay muted loop playsinline controls src="' + esc(s.bannerMediaUrl) + '"></video>';
           slot.classList.remove('hidden');
-        } else {
-          slot.classList.add('hidden'); slot.innerHTML = '';
-        }
+        } else { slot.classList.add('hidden'); slot.innerHTML = ''; }
         if (s.instagramEmbed && s.instagramEmbed.trim()) {
           const iSlot = document.getElementById('insta-embed-slot');
           iSlot.innerHTML = s.instagramEmbed;
@@ -323,9 +499,7 @@
           ? 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-rose-800 text-white border border-rose-800'
           : 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-rose-950 border border-amber-300';
       });
-      if (pushUrl) {
-        history.replaceState(null, '', activeCat === 'all' ? '/' : '/?category=' + encodeURIComponent(activeCat));
-      }
+      if (pushUrl) history.replaceState(null, '', activeCat === 'all' ? '/' : '/?category=' + encodeURIComponent(activeCat));
       renderProducts();
     }
     document.getElementById('cat-tabs').addEventListener('click', e => {
@@ -339,8 +513,11 @@
       try {
         allProducts = await fetch('/api/products').then(r => r.json());
         renderProducts();
+        saveCart();
       } catch (_) {
         document.getElementById('products-grid').innerHTML = '<p class="text-rose-700 text-sm col-span-full text-center">लोड नहीं हो पाया।</p>';
+      } finally {
+        hideSplash();
       }
     }
 
@@ -373,30 +550,38 @@
             '<div class="mt-4">' +
               '<div class="flex justify-between items-baseline mb-3"><div>' + priceHtml + '</div><span class="text-xs font-semibold text-emerald-700">फ्री डिलीवरी</span></div>' +
               (out
-                ? '<button type="button" disabled class="w-full bg-stone-300 text-stone-600 py-2 rounded-xl font-semibold text-sm cursor-not-allowed">स्टॉक में नहीं है (Out of Stock)</button>'
-                : '<button type="button" data-buy="' + esc(p.id) + '" class="w-full bg-rose-800 hover:bg-rose-900 text-amber-50 py-2 rounded-xl font-semibold text-sm">अभी खरीदें (Buy Now)</button>') +
+                ? '<button type="button" disabled class="w-full bg-stone-300 text-stone-600 py-2 rounded-xl font-semibold text-sm cursor-not-allowed">स्टॉक में नहीं है</button>'
+                : '<div class="grid grid-cols-2 gap-2">' +
+                    '<button type="button" data-cart="' + esc(p.id) + '" class="bg-amber-400 hover:bg-amber-500 text-rose-950 py-2 rounded-xl font-bold text-xs sm:text-sm">🛒 कार्ट</button>' +
+                    '<button type="button" data-buy="' + esc(p.id) + '" class="bg-rose-800 hover:bg-rose-900 text-amber-50 py-2 rounded-xl font-semibold text-xs sm:text-sm">अभी खरीदें</button>' +
+                  '</div>') +
             '</div></div></div>';
       }).join('');
     }
 
-    function openCheckout(p) {
-      selectedProduct = p;
-      document.getElementById('checkout-product-name').textContent = p.name;
-      document.getElementById('checkout-price-info').textContent = 'कुल राशि: ₹' + p.price + ' (फ्री होम डिलीवरी)';
+    function openCheckoutForItems(items) {
+      checkoutItems = items;
+      const total = items.reduce((a, b) => a + (b.price * b.qty), 0);
+      document.getElementById('checkout-summary').innerHTML = items.map(it =>
+        '<div class="flex justify-between"><span>' + esc(it.name) + ' × ' + it.qty + '</span><strong>₹' + (it.price * it.qty) + '</strong></div>'
+      ).join('');
+      document.getElementById('checkout-price-info').textContent = 'कुल राशि: ₹' + total + ' (फ्री होम डिलीवरी)';
       if (custPhone) document.getElementById('cust-phone').value = custPhone;
       if (custName) document.getElementById('cust-name').value = custName;
       document.getElementById('checkout-msg').classList.add('hidden');
       const onlineRadio = document.querySelector('input[name="paymentMethod"][value="ONLINE"]');
       if (onlineRadio) onlineRadio.checked = true;
-      document.getElementById('pay-submit-btn').textContent = PAY_ONLINE_TEXT;
+      updateCheckoutPayUI();
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
 
     document.getElementById('products-grid').addEventListener('click', e => {
+      const cartBtn = e.target.closest('[data-cart]');
+      if (cartBtn) { addToCart(cartBtn.getAttribute('data-cart')); return; }
       const buyBtn = e.target.closest('[data-buy]');
       if (buyBtn) {
         const p = allProducts.find(x => x.id === buyBtn.getAttribute('data-buy'));
-        if (p && p.inStock !== false) openCheckout(p);
+        if (p && p.inStock !== false) openCheckoutForItems([{ productId: p.id, name: p.name, price: p.price, qty: 1 }]);
         return;
       }
       const detEl = e.target.closest('[data-detail]');
@@ -416,21 +601,24 @@
         const vHtml = buildVideoHtml(p.videoUrl);
         if (vHtml) { vWrap.innerHTML = '<p class="text-xs font-bold text-rose-950 mb-1">प्रोडक्ट वीडियो:</p>' + vHtml; vWrap.classList.remove('hidden'); }
         else { vWrap.innerHTML = ''; vWrap.classList.add('hidden'); }
-        const detBuy = document.getElementById('det-buy-btn');
-        if (p.inStock === false) {
-          detBuy.disabled = true; detBuy.textContent = 'स्टॉक में नहीं है (Out of Stock)'; detBuy.className = 'w-full bg-stone-300 text-stone-600 py-2.5 rounded-xl font-bold text-sm cursor-not-allowed';
-        } else {
-          detBuy.disabled = false; detBuy.textContent = 'अभी खरीदें (Buy Now)'; detBuy.className = 'w-full bg-rose-800 hover:bg-rose-900 text-white py-2.5 rounded-xl font-bold text-sm';
-        }
+        const out = p.inStock === false;
+        document.getElementById('det-buy-btn').disabled = out;
+        document.getElementById('det-cart-btn').disabled = out;
         document.getElementById('detail-modal').classList.remove('hidden');
       }
     });
 
+    document.getElementById('det-cart-btn').addEventListener('click', () => {
+      if (!selectedProduct || selectedProduct.inStock === false) return;
+      document.getElementById('det-video-wrap').innerHTML = '';
+      document.getElementById('detail-modal').classList.add('hidden');
+      addToCart(selectedProduct.id);
+    });
     document.getElementById('det-buy-btn').addEventListener('click', () => {
       if (!selectedProduct || selectedProduct.inStock === false) return;
       document.getElementById('det-video-wrap').innerHTML = '';
       document.getElementById('detail-modal').classList.add('hidden');
-      openCheckout(selectedProduct);
+      openCheckoutForItems([{ productId: selectedProduct.id, name: selectedProduct.name, price: selectedProduct.price, qty: 1 }]);
     });
 
     function setAuthMode(mode) {
@@ -486,8 +674,9 @@
         if (!orders.length) { listEl.innerHTML = '<p class="text-stone-500 text-xs">अभी इस नंबर से कोई ऑर्डर नहीं है।</p>'; return; }
         listEl.innerHTML = orders.map(o =>
           '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">' +
-            '<div class="flex justify-between font-bold text-rose-950"><span>' + esc(o.orderId) + '</span><span>₹' + esc(o.amount) + ' (' + esc(o.paymentStatus) + ')</span></div>' +
+            '<div class="flex justify-between font-bold text-rose-950"><span>' + esc(o.orderId) + '</span><span>₹' + esc(o.amount) + '</span></div>' +
             '<p class="text-xs">' + esc(o.productName) + '</p>' +
+            '<p class="text-xs font-semibold text-rose-800">' + esc(o.paymentStatus) + (o.balanceDue > 0 ? ' • बाकी ₹' + o.balanceDue + ' डिलीवरी पर' : '') + '</p>' +
             '<p class="text-xs text-emerald-700 font-semibold">' + esc(o.courierStatus) + '</p>' +
             (o.awb ? '<p class="text-[11px] font-mono text-stone-600">Tracking: ' + esc(o.awb) + '</p>' : '') +
           '</div>'
@@ -518,31 +707,27 @@
 
     document.getElementById('checkout-form').addEventListener('submit', async e => {
       e.preventDefault();
-      if (!selectedProduct) return;
+      if (!checkoutItems.length) return;
       const btn = document.getElementById('pay-submit-btn'), msg = document.getElementById('checkout-msg');
-      const body = Object.fromEntries(new FormData(e.target).entries()); body.productId = selectedProduct.id;
-      const isCod = body.paymentMethod === 'COD';
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      body.items = checkoutItems.map(x => ({ productId: x.productId, qty: x.qty }));
       btn.disabled = true; btn.textContent = 'प्रोसेस हो रहा है...'; msg.classList.add('hidden');
       try {
         const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const d = await r.json();
         if (!r.ok || !d.success) throw new Error(d.message || 'ऑर्डर नहीं बन पाया');
-        if (d.paymentMode === 'COD') {
-          document.getElementById('checkout-modal').classList.add('hidden'); e.target.reset();
-          alert('आपका Cash on Delivery (COD) ऑर्डर कन्फर्म हो गया है!\nOrder ID: ' + d.orderId);
-          showView('track'); document.getElementById('track-input').value = d.orderId; trackOrder();
-          return;
-        }
         if (d.paymentMode === 'LIVE' && d.paymentSessionId) {
+          cart = []; saveCart();
           await loadPaymentSdk();
           window.Cashfree({ mode: d.cfMode || 'sandbox' }).checkout({ paymentSessionId: d.paymentSessionId, redirectTarget: '_self' });
           return;
         }
+        cart = []; saveCart();
         document.getElementById('checkout-modal').classList.add('hidden'); e.target.reset();
-        alert('डेमो ऑर्डर बना: ' + d.orderId);
+        alert('डेमो ऑर्डर बना: ' + d.orderId + ' (Charge Now: ₹' + d.chargeNow + ')');
         showView('track'); document.getElementById('track-input').value = d.orderId; trackOrder();
       } catch (err) { msg.textContent = err.message; msg.classList.remove('hidden'); }
-      finally { btn.disabled = false; btn.textContent = isCod ? PAY_COD_TEXT : PAY_ONLINE_TEXT; }
+      finally { btn.disabled = false; updateCheckoutPayUI(); }
     });
 
     async function trackOrder() {
@@ -554,10 +739,21 @@
         const r = await fetch('/api/orders/' + encodeURIComponent(q));
         const o = await r.json();
         if (!r.ok) { el.innerHTML = '<span class="text-rose-700 font-semibold">कोई ऑर्डर नहीं मिला।</span>'; return; }
-        el.innerHTML = '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-1"><strong>' + esc(o.orderId) + '</strong><br>' + esc(o.productName) + ' • ₹' + esc(o.amount) + ' (' + esc(o.paymentStatus) + ')<br><span class="text-emerald-700 font-bold">' + esc(o.courierStatus) + '</span><br>AWB: ' + esc(o.awb || 'जल्द अपडेट होगा') + '</div>';
+        el.innerHTML = '<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-1"><strong>' + esc(o.orderId) + '</strong><br>' + esc(o.productName) + ' • ₹' + esc(o.amount) + '<br>स्टेटस: <strong>' + esc(o.paymentStatus) + '</strong>' + (o.balanceDue > 0 ? '<br>बाकी डिलीवरी पर: <strong>₹' + esc(o.balanceDue) + '</strong>' : '') + '<br><span class="text-emerald-700 font-bold">' + esc(o.courierStatus) + '</span><br>AWB: ' + esc(o.awb || 'जल्द अपडेट होगा') + '</div>';
       } catch (_) { el.innerHTML = 'सर्वर से कनेक्ट नहीं हो पाया।'; }
     }
     document.getElementById('track-btn').addEventListener('click', trackOrder);
+
+    // Handle Cashfree Return URL (?order_id=ORD...)
+    const retOid = new URLSearchParams(location.search).get('order_id');
+    if (retOid) {
+      fetch('/api/orders/' + encodeURIComponent(retOid) + '/verify', { method: 'POST' })
+        .finally(() => {
+          showView('track');
+          document.getElementById('track-input').value = retOid;
+          trackOrder();
+        });
+    }
 
     updateAccountBtn();
     loadSettings();

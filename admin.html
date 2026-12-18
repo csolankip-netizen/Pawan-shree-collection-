@@ -12,7 +12,7 @@
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v11.5</h1>
+      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v12</h1>
       <div class="flex items-center gap-2">
         <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
         <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 px-3 py-1.5 rounded-lg">लॉग आउट</button>
@@ -34,18 +34,24 @@
       <!-- Stats Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">कुल ऑर्डर</p><p id="stat-orders" class="text-2xl font-bold text-rose-900">0</p></div>
-        <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">PAID / COD रेवेन्यू</p><p id="stat-revenue" class="text-2xl font-bold text-emerald-700">₹0</p></div>
+        <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">कन्फर्म रेवेन्यू (Paid + Adv)</p><p id="stat-revenue" class="text-2xl font-bold text-emerald-700">₹0</p></div>
         <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">ग्राहक (Users)</p><p id="stat-customers" class="text-2xl font-bold text-amber-700">0</p></div>
         <div class="bg-white rounded-xl p-4 border border-amber-200"><p class="text-xs text-stone-500">PS Courier वॉलेट / DB</p><p id="stat-wallet" class="text-lg font-bold">—</p><p id="stat-api-badge" class="text-[11px] text-stone-500"></p></div>
       </div>
 
-      <!-- Store Settings (Banner Text + Photo/Video + Instagram Embed Code) -->
+      <!-- Store Settings (Banner + COD Advance ₹ Amount + Photo/Video + Instagram) -->
       <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-3">
-        <h3 class="font-bold text-rose-950">स्टोर सेटिंग्स (बैनर Photo/Video &amp; Instagram फीड)</h3>
+        <h3 class="font-bold text-rose-950">स्टोर सेटिंग्स (COD एडवांस ₹, बैनर Photo/Video &amp; Instagram)</h3>
         <form id="settings-form" class="space-y-3 text-sm">
-          <div>
-            <label class="text-xs font-semibold text-stone-600">टॉप ऑफर बैनर टेक्स्ट</label>
-            <input id="set-banner" type="text" maxlength="160" class="w-full border rounded-lg px-3 py-2 mt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2">
+              <label class="text-xs font-semibold text-stone-600">टॉप ऑफर बैनर टेक्स्ट</label>
+              <input id="set-banner" type="text" maxlength="160" class="w-full border rounded-lg px-3 py-2 mt-1">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-stone-600">COD एडवांस राशि (₹)</label>
+              <input id="set-cod-adv" type="number" min="10" max="1000" value="50" class="w-full border rounded-lg px-3 py-2 mt-1 font-bold">
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
@@ -57,7 +63,7 @@
               </select>
             </div>
             <div class="sm:col-span-2">
-              <label class="text-xs font-semibold text-stone-600">बैनर फोटो/वीडियो URL (Direct .mp4, YouTube या Image URL)</label>
+              <label class="text-xs font-semibold text-stone-600">बैनर फोटो/वीडियो URL</label>
               <input id="set-media-url" type="text" placeholder="https://... (या नीचे से फोटो अपलोड करें)" class="w-full border rounded-lg px-3 py-2 mt-1">
             </div>
           </div>
@@ -110,7 +116,7 @@
       <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
         <div class="p-4 border-b space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (PAID लॉक • COD • B&amp;W Thermal Label)</h3>
+            <h3 class="font-bold text-rose-950">ऑर्डर एवं डिस्पैच (₹50 COD Advance • B&amp;W Thermal Label)</h3>
             <div class="flex flex-wrap gap-2">
               <input id="order-search" type="text" placeholder="Order ID / नाम / नंबर खोजें..." class="border rounded-lg px-2.5 py-1 text-xs">
               <button type="button" id="export-csv-btn" class="text-xs bg-emerald-700 text-white px-3 py-1 rounded-full font-semibold">CSV डाउनलोड</button>
@@ -128,7 +134,7 @@
         </div>
         <table class="w-full text-sm text-left">
           <thead class="bg-amber-50 text-stone-700">
-            <tr><th class="p-3">Order ID</th><th class="p-3">ग्राहक &amp; पता</th><th class="p-3">प्रोडक्ट</th><th class="p-3">राशि</th><th class="p-3">पेमेंट</th><th class="p-3">कूरियर / AWB</th><th class="p-3">एक्शन</th></tr>
+            <tr><th class="p-3">Order ID</th><th class="p-3">ग्राहक &amp; पता</th><th class="p-3">प्रोडक्ट</th><th class="p-3">राशि / बाकी</th><th class="p-3">पेमेंट</th><th class="p-3">कूरियर / AWB</th><th class="p-3">एक्शन</th></tr>
           </thead>
           <tbody id="admin-orders-body" class="divide-y"></tbody>
         </table>
@@ -136,7 +142,7 @@
 
       <!-- Customers -->
       <div class="bg-white rounded-2xl border border-amber-200 overflow-x-auto">
-        <div class="p-4 border-b"><h3 class="font-bold text-rose-950">रजिस्टर्ड ग्राहक (मोबाइल + पासवर्ड / ऑर्डर से)</h3></div>
+        <div class="p-4 border-b"><h3 class="font-bold text-rose-950">रजिस्टर्ड ग्राहक</h3></div>
         <table class="w-full text-sm text-left">
           <thead class="bg-amber-50 text-stone-700">
             <tr><th class="p-3">मोबाइल नंबर</th><th class="p-3">नाम</th><th class="p-3">अकाउंट</th><th class="p-3">कुल ऑर्डर</th><th class="p-3">कुल खर्च</th></tr>
@@ -192,8 +198,9 @@
       if (!o) return;
       const prod = products.find(p => p.id === o.productId);
       const dressImg = (prod && prod.img) ? prod.img : '';
-      const isCod = o.paymentStatus === 'COD' || o.paymentMethod === 'COD';
-      const payText = isCod ? ('COD - ₹' + o.amount) : ('PREPAID - ₹' + o.amount);
+      const isCod = o.paymentMethod === 'COD';
+      const collectAmt = isCod ? (Number(o.balanceDue) || (Number(o.amount) - (Number(o.advancePaid) || 0))) : o.amount;
+      const payText = isCod ? ('COD COLLECT - ₹' + collectAmt) : ('PREPAID - ₹' + o.amount);
       const awbCode = String(o.awb || o.orderId || 'PS000').trim();
       const coidCode = String(o.orderId || 'PS000').trim();
       const weightKg = Number(o.weight) || 1;
@@ -208,7 +215,7 @@
       if (!w) { alert('कृपया Pop-up allow करें ताकि Label खुल सके।'); return; }
       w.document.write(`<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8" /><title>Label ${esc(awbCode)}</title>
         <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
-        <style>@page{size:4in 6in;margin:0.1in;}*{box-sizing:border-box;font-family:Arial,'Noto Sans Devanagari',sans-serif;color:#000;}body{margin:0;padding:10px;background:#fff;display:flex;flex-direction:column;align-items:center;}.label{width:3.8in;min-height:5.7in;background:#fff;border:2px solid #000;display:flex;flex-direction:column;justify-content:space-between;}.top-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1.5px solid #000;font-size:11px;font-weight:bold;}.pay-tag{border:2px solid #000;padding:1px 6px;font-weight:900;background:${isCod ? '#000' : '#fff'};color:${isCod ? '#fff' : '#000'};}.bc-wrap{text-align:center;padding:4px 6px 2px;background:#fff;}.bc-wrap svg{max-width:100%;height:54px;}.awb-meta{display:flex;justify-content:space-between;align-items:center;padding:2px 10px 6px;font-size:11px;font-weight:bold;}.ps360{background:#000;color:#fff;text-align:center;font-size:24px;font-weight:900;letter-spacing:2px;padding:4px 0;}.seller-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1.5px solid #000;font-size:10.5px;line-height:1.3;}.cust-box{padding:7px 8px;border-bottom:1.5px solid #000;font-size:11px;line-height:1.35;}.prod-box{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1.5px solid #000;font-size:10.5px;}.dress-img{width:72px;height:86px;object-fit:cover;border:1.5px solid #000;flex-shrink:0;filter:grayscale(100%) contrast(1.25);}.foot{padding:4px 8px 6px;font-size:9px;text-align:center;line-height:1.3;border-top:1.5px solid #000;}.no-print{margin-top:10px;display:flex;gap:8px;}.btn{padding:8px 16px;background:#000;color:#fff;border:1.5px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px;}@media print{body{padding:0;}.no-print{display:none;}.label{width:100%;border:2px solid #000;}.ps360,.pay-tag{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style>
+        <style>@page{size:4in 6in;margin:0.1in;}*{box-sizing:border-box;font-family:Arial,'Noto Sans Devanagari',sans-serif;color:#000;}body{margin:0;padding:10px;background:#fff;display:flex;flex-direction:column;align-items:center;}.label{width:3.8in;min-height:5.7in;background:#fff;border:2px solid #000;display:flex;flex-direction:column;justify-content:space-between;}.top-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1.5px solid #000;font-size:10.5px;font-weight:bold;}.pay-tag{border:2px solid #000;padding:1px 6px;font-weight:900;background:${isCod ? '#000' : '#fff'};color:${isCod ? '#fff' : '#000'};}.bc-wrap{text-align:center;padding:4px 6px 2px;background:#fff;}.bc-wrap svg{max-width:100%;height:54px;}.awb-meta{display:flex;justify-content:space-between;align-items:center;padding:2px 10px 6px;font-size:11px;font-weight:bold;}.ps360{background:#000;color:#fff;text-align:center;font-size:24px;font-weight:900;letter-spacing:2px;padding:4px 0;}.seller-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1.5px solid #000;font-size:10.5px;line-height:1.3;}.cust-box{padding:7px 8px;border-bottom:1.5px solid #000;font-size:11px;line-height:1.35;}.prod-box{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1.5px solid #000;font-size:10.5px;}.dress-img{width:72px;height:86px;object-fit:cover;border:1.5px solid #000;flex-shrink:0;filter:grayscale(100%) contrast(1.25);}.foot{padding:4px 8px 6px;font-size:9px;text-align:center;line-height:1.3;border-top:1.5px solid #000;}.no-print{margin-top:10px;display:flex;gap:8px;}.btn{padding:8px 16px;background:#000;color:#fff;border:1.5px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px;}@media print{body{padding:0;}.no-print{display:none;}.label{width:100%;border:2px solid #000;}.ps360,.pay-tag{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style>
         </head><body><div class="label"><div>
           <div class="top-bar"><span>PS Courier</span><span class="pay-tag">${esc(payText)}</span><span>Pawan shree</span></div>
           <div class="bc-wrap"><svg id="awb-barcode"></svg></div>
@@ -216,7 +223,7 @@
           <div class="ps360">PS360</div>
           <div class="seller-row"><div>${logoSvg}</div><div><strong>Pawan Shree Collection (पवन श्री कलेक्शन)</strong><br>Monika Saree Center, Main Bazaar<br>Peepaliya Kalan, Pali (Raj.) - <strong>306307</strong> | Ph: 9001495411</div></div>
           <div class="cust-box"><div style="font-size:9px;font-weight:bold;">CUSTOMER (SHIP TO):</div><div style="font-size:13px;font-weight:bold;">${esc(o.customerName)}</div><div>${esc(o.address)}</div><div>${esc(o.city)}, ${esc(o.state)}</div><div><strong>Phone:</strong> ${esc(o.customerPhone)} &nbsp;|&nbsp; <strong>PIN: ${esc(o.pincode)}</strong></div></div>
-          <div class="prod-box">${dressImg ? `<img class="dress-img" src="${esc(dressImg)}" alt="Dress" />` : `<div class="dress-img" style="display:flex;align-items:center;justify-content:center;font-size:9px;">No Photo</div>`}<div style="flex:1;min-width:0;"><div style="font-weight:bold;font-size:11.5px;">${esc(o.productName)}</div><div style="margin-top:3px;"><strong>COID:</strong> ${esc(coidCode)} &nbsp;|&nbsp; <strong>Qty:</strong> 1</div><div><strong>Weight:</strong> ${weightKg} kg &nbsp;|&nbsp; <strong>Value:</strong> ₹${esc(o.amount)}</div></div></div>
+          <div class="prod-box">${dressImg ? `<img class="dress-img" src="${esc(dressImg)}" alt="Dress" />` : `<div class="dress-img" style="display:flex;align-items:center;justify-content:center;font-size:9px;">No Photo</div>`}<div style="flex:1;min-width:0;"><div style="font-weight:bold;font-size:11px;">${esc(o.productName)}</div><div style="margin-top:3px;"><strong>COID:</strong> ${esc(coidCode)}</div><div><strong>Weight:</strong> ${weightKg} kg &nbsp;|&nbsp; <strong>Total:</strong> ₹${esc(o.amount)}</div>${isCod ? `<div><strong>Adv Paid:</strong> ₹${esc(o.advancePaid || 0)} &nbsp;|&nbsp; <strong>Collect:</strong> ₹${esc(collectAmt)}</div>` : ''}</div></div>
           <div class="bc-wrap" style="padding-top:6px;"><svg id="coid-barcode" style="height:40px;"></svg><div style="font-size:10px;font-weight:bold;font-family:monospace;margin-top:1px;">COID: ${esc(coidCode)}</div></div>
         </div><div class="foot"><strong>Return Address:</strong> Pawan Shree Collection, Monika Saree Center - 306307<br><strong>Unboxing Video Mandatory for Exchange/Claim.</strong></div></div>
         <div class="no-print"><button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button><button class="btn" style="background:#fff;color:#000;" onclick="window.close()">बंद करें</button></div>
@@ -280,14 +287,12 @@
         let bannerMediaType = document.getElementById('set-media-type').value;
         let bannerMediaUrl = document.getElementById('set-media-url').value.trim();
         const bFile = document.getElementById('set-banner-file').files[0];
-        if (bFile) {
-          bannerMediaUrl = await compressImage(bFile, 1100);
-          bannerMediaType = 'image';
-        }
+        if (bFile) { bannerMediaUrl = await compressImage(bFile, 1100); bannerMediaType = 'image'; }
         await api('/api/admin/settings', {
           method: 'PUT',
           body: JSON.stringify({
             bannerText: document.getElementById('set-banner').value.trim(),
+            codAdvanceAmount: Number(document.getElementById('set-cod-adv').value) || 50,
             bannerMediaType, bannerMediaUrl,
             instagramEmbed: document.getElementById('set-insta').value.trim()
           })
@@ -316,8 +321,8 @@
     });
 
     document.getElementById('export-csv-btn').addEventListener('click', () => {
-      const rows = [['OrderID','Date','Name','Phone','Address','City','State','Pincode','Product','Amount','Payment','AWB','Status']];
-      orders.forEach(o => rows.push([o.orderId, o.createdAt || '', o.customerName, o.customerPhone, o.address, o.city, o.state, o.pincode, o.productName, o.amount, o.paymentStatus, o.awb || '', o.courierStatus || '']));
+      const rows = [['OrderID','Date','Name','Phone','Address','City','State','Pincode','Product','TotalAmount','AdvancePaid','BalanceDue','Payment','AWB','Status']];
+      orders.forEach(o => rows.push([o.orderId, o.createdAt || '', o.customerName, o.customerPhone, o.address, o.city, o.state, o.pincode, o.productName, o.amount, o.advancePaid || 0, o.balanceDue || 0, o.paymentStatus, o.awb || '', o.courierStatus || '']));
       const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
@@ -335,14 +340,15 @@
         ]);
         products = Array.isArray(p) ? p : []; orders = o; customers = c;
         document.getElementById('set-banner').value = st.bannerText || '';
+        document.getElementById('set-cod-adv').value = Number(st.codAdvanceAmount) || 50;
         document.getElementById('set-media-type').value = st.bannerMediaType || 'none';
         document.getElementById('set-media-url').value = st.bannerMediaUrl || '';
         document.getElementById('set-insta').value = st.instagramEmbed || '';
         document.getElementById('stat-orders').textContent = orders.length;
-        document.getElementById('stat-revenue').textContent = '₹' + orders.filter(x => x.paymentStatus === 'PAID' || x.paymentStatus === 'COD').reduce((a, b) => a + b.amount, 0);
+        document.getElementById('stat-revenue').textContent = '₹' + orders.reduce((a, b) => a + (Number(b.advancePaid) || 0), 0);
         document.getElementById('stat-customers').textContent = customers.length;
         document.getElementById('stat-wallet').textContent = typeof s.walletBalance === 'number' ? '₹' + s.walletBalance : '—';
-        document.getElementById('stat-api-badge').textContent = 'DB: ' + s.database + ' • Pay: ' + s.paymentMode + ' • COD: ON';
+        document.getElementById('stat-api-badge').textContent = 'DB: ' + s.database + ' • Pay: ' + s.paymentMode;
         renderProducts();
         renderOrders();
         document.getElementById('admin-customers-body').innerHTML = customers.map(x =>
@@ -392,9 +398,7 @@
     });
 
     document.getElementById('admin-products-list').addEventListener('click', async e => {
-      const del = e.target.closest('[data-del]');
-      const tog = e.target.closest('[data-toggle]');
-      const edt = e.target.closest('[data-edit]');
+      const del = e.target.closest('[data-del]'), tog = e.target.closest('[data-toggle]'), edt = e.target.closest('[data-edit]');
       if (del && confirm('यह प्रोडक्ट डिलीट करें?')) {
         try { await api('/api/admin/products/' + del.getAttribute('data-del'), { method: 'DELETE' }); refresh(); } catch (err) { alert(err.message); }
       }
@@ -445,20 +449,19 @@
       const q = document.getElementById('order-search').value.trim().toLowerCase();
       let filtered = q ? orders.filter(o => (o.orderId + ' ' + o.customerName + ' ' + o.customerPhone + ' ' + (o.awb || '')).toLowerCase().includes(q)) : orders.slice();
       if (orderStat === 'pending') filtered = filtered.filter(o => !o.awb && !/cancel/i.test(o.psStatusCode || ''));
-      if (orderStat === 'cod') filtered = filtered.filter(o => o.paymentStatus === 'COD' || o.paymentMethod === 'COD');
+      if (orderStat === 'cod') filtered = filtered.filter(o => o.paymentMethod === 'COD' || /COD/i.test(o.paymentStatus || ''));
       if (orderStat === 'booked') filtered = filtered.filter(o => o.awb && !/delivered|cancel/i.test(o.psStatusCode || ''));
       if (orderStat === 'delivered') filtered = filtered.filter(o => /delivered/i.test(o.psStatusCode || ''));
       if (orderStat === 'cancelled') filtered = filtered.filter(o => /cancel/i.test(o.psStatusCode || ''));
 
       document.getElementById('admin-orders-body').innerHTML = filtered.map(o => {
-        const locked = o.paymentStatus === 'PAID';
-        const isCod = o.paymentStatus === 'COD' || o.paymentMethod === 'COD';
+        const isPaid = o.paymentStatus === 'PAID' || /COD \(₹\d+ Paid\)/i.test(o.paymentStatus || '');
         const fullAddr = o.address + ', ' + o.city + ', ' + o.state + ' - ' + o.pincode;
-        const waMsg = encodeURIComponent('Namaste ' + o.customerName + ', Pawan Shree Collection se aapka order ' + o.orderId + ' (' + o.productName + ') confirm hai.' + (o.awb ? ' Tracking ID: ' + o.awb : ''));
-        const payBadge = locked
+        const waMsg = encodeURIComponent('Namaste ' + o.customerName + ', Pawan Shree Collection se aapka order ' + o.orderId + ' (' + o.productName + ') update: ' + o.paymentStatus + (o.awb ? ' | Tracking: ' + o.awb : ''));
+        const payBadge = o.paymentStatus === 'PAID'
           ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-semibold">PAID 🔒</span>'
-          : (isCod
-              ? '<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full text-xs font-semibold">COD 💵</span>'
+          : (/COD \(₹\d+ Paid\)/i.test(o.paymentStatus || '')
+              ? '<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full text-xs font-semibold">' + esc(o.paymentStatus) + ' 🔒</span>'
               : '<span class="bg-slate-100 px-2 py-0.5 rounded-full text-xs">' + esc(o.paymentStatus) + '</span>');
         return '<tr class="align-top">' +
           '<td class="p-3 font-mono text-xs font-bold">' + esc(o.orderId) + '</td>' +
@@ -467,13 +470,15 @@
               '<button type="button" data-copy="' + esc(fullAddr) + '" class="text-[10px] bg-stone-200 px-1.5 py-0.5 rounded">Copy Addr</button>' +
               '<a href="https://wa.me/91' + esc(o.customerPhone) + '?text=' + waMsg + '" target="_blank" class="text-[10px] bg-emerald-600 text-white px-1.5 py-0.5 rounded">WhatsApp</a>' +
             '</div></td>' +
-          '<td class="p-3">' + esc(o.productName) + '</td>' +
-          '<td class="p-3 font-bold">₹' + esc(o.amount) + '</td>' +
+          '<td class="p-3 text-xs">' + esc(o.productName) + '</td>' +
+          '<td class="p-3 font-bold text-xs">₹' + esc(o.amount) + (o.balanceDue > 0 ? '<br><span class="text-rose-700">बाकी: ₹' + esc(o.balanceDue) + '</span>' : '') + '</td>' +
           '<td class="p-3">' + payBadge + '</td>' +
           '<td class="p-3 text-xs">' + esc(o.awb || 'Pending') + '</td>' +
           '<td class="p-3 text-xs"><div class="flex flex-col gap-1">' +
             '<button type="button" data-label="' + esc(o.orderId) + '" class="bg-amber-500 hover:bg-amber-600 text-white px-2 py-1 rounded font-semibold">Label 🖨️</button>' +
-            (locked ? '<span class="text-stone-400 text-[10px] text-center">Cancel Locked</span>' : (o.awb ? '<button data-cancel="' + esc(o.orderId) + '" class="bg-red-100 text-red-700 px-2 py-1 rounded">Cancel</button>' : '<button data-dispatch="' + esc(o.orderId) + '" class="bg-rose-800 text-white px-2 py-1 rounded">Dispatch</button>')) +
+            (isPaid
+              ? (o.awb ? '<span class="text-stone-400 text-[10px] text-center">Locked</span>' : '<button data-dispatch="' + esc(o.orderId) + '" class="bg-rose-800 text-white px-2 py-1 rounded">Dispatch</button>')
+              : '<button data-cancel="' + esc(o.orderId) + '" class="bg-red-100 text-red-700 px-2 py-1 rounded">Cancel</button>') +
           '</div></td>' +
         '</tr>';
       }).join('') || '<tr><td colspan="7" class="p-4 text-center text-stone-500">कोई ऑर्डर नहीं मिला।</td></tr>';
