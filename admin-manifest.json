@@ -1,15 +1,18 @@
 {
+  "id": "/admin?app=admin",
   "name": "PS Collection Admin",
   "short_name": "PS Admin",
   "description": "Pawan Shree Collection Admin Panel - ऑर्डर, डिस्पैच एवं लेबल",
-  "start_url": "/admin",
+  "start_url": "/admin?source=pwa",
   "scope": "/admin",
   "display": "standalone",
   "background_color": "#1c1917",
   "theme_color": "#881337",
   "orientation": "portrait",
   "icons": [
-    { "src": "/admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

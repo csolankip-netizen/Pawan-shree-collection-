@@ -554,7 +554,7 @@ app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
-    service: 'Pawan Shree Collection v13',
+    service: 'Pawan Shree Collection v13.1',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
     codAdvanceRs: Number(db.settings?.codAdvanceAmount) || COD_ADVANCE_RS,
@@ -1010,5 +1010,5 @@ app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'A
 app.get('*', (req, res) => sendHtml(res, 'index.html', 'index.html not found.'));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v13 running on port ${PORT}`);
+  console.log(`Pawan Shree Collection v13.1 running on port ${PORT}`);
 });

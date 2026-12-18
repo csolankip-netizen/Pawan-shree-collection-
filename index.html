@@ -68,6 +68,7 @@
         <button type="button" data-nav="track" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-amber-50">📦 ऑर्डर ट्रैक करें</button>
         <button type="button" data-nav="account" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-amber-50">👤 मेरे ऑर्डर्स / लॉगिन</button>
         <button type="button" id="menu-cart-btn" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-amber-50">🛒 मेरा कार्ट (Cart)</button>
+        <button type="button" id="install-app-btn" class="hidden w-full text-left px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200">📲 ऐप इंस्टॉल करें (Install App)</button>
         <div class="border-t my-2 pt-2">
           <p class="px-3 text-[11px] text-stone-500 uppercase mb-1">कैटेगरी</p>
           <button type="button" data-mcat="all" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-xs">सभी आइटम्स</button>
@@ -761,6 +762,28 @@
     updateAccountBtn();
     loadSettings();
     loadProducts();
+
+
+    // Customer PWA Install Prompt
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('install-app-btn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      if (installBtn) installBtn.classList.add('hidden');
+    });
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
