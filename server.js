@@ -554,7 +554,7 @@ app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
-    service: 'Pawan Shree Collection v12',
+    service: 'Pawan Shree Collection v13',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
     codAdvanceRs: Number(db.settings?.codAdvanceAmount) || COD_ADVANCE_RS,
@@ -994,10 +994,21 @@ app.post('/api/admin/orders/:id/cancel', requireAdmin, async (req, res) => {
   } catch (_) { res.status(502).json({ success: false, message: 'PS Courier से कनेक्ट नहीं हो पाया।' }); }
 });
 
+
+// ---------- PWA Static Files ----------
+const PWA_FILES = ['manifest.json', 'admin-manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png', 'admin-icon-192.png', 'admin-icon-512.png'];
+PWA_FILES.forEach(fn => {
+  app.get('/' + fn, (req, res) => {
+    const f = findHtml(fn);
+    if (f) return res.sendFile(f);
+    return res.status(404).end();
+  });
+});
+
 app.get(['/admin', '/admin/', '/admin.html'], (req, res) => sendHtml(res, 'admin.html', 'admin.html not found.'));
 app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'API route not found' }));
 app.get('*', (req, res) => sendHtml(res, 'index.html', 'index.html not found.'));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v12 running on port ${PORT}`);
+  console.log(`Pawan Shree Collection v13 running on port ${PORT}`);
 });

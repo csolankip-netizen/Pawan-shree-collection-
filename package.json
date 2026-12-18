@@ -1,7 +1,7 @@
 {
   "name": "pawan-shree-collection",
-  "version": "12.0.0",
-  "description": "Pawan Shree Collection v12 - ₹50 COD Advance Booking via Cashfree, Add to Cart System, Hamburger Menu, Custom Logo Splash Screen, Banner Photo/Video, Product Video URL, B&W PS360 Barcode Label, Admin Upgrades, Neon PostgreSQL & PS Courier API",
+  "version": "13.0.0",
+  "description": "Pawan Shree Collection v13 - Separate Customer & Admin PWAs, Full Uncropped Product Photos, ₹50 COD Advance via Cashfree, Add to Cart, Hamburger Menu, Custom Logo Splash Screen, Banner Photo/Video, Product Video URL, B&W PS360 Barcode Label, Neon PostgreSQL & PS Courier API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

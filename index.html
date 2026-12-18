@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pawan Shree Collection | पवन श्री कलेक्शन</title>
+    <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#881337" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <style>
@@ -214,7 +217,7 @@
   <div id="detail-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="relative">
-        <img id="det-img" src="" alt="" class="w-full h-72 object-cover bg-amber-50">
+        <img id="det-img" src="" alt="" class="w-full max-h-[60vh] object-contain bg-white p-2">
         <button type="button" id="close-detail" class="absolute top-2 right-2 bg-black/60 text-white w-8 h-8 rounded-full text-xl leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-2.5">
@@ -347,7 +350,7 @@
         const sub = x.product.price * x.qty;
         total += sub;
         return '<div class="flex gap-2.5 bg-amber-50/70 border border-amber-200 rounded-xl p-2">' +
-          '<img src="' + esc(x.product.img) + '" class="w-14 h-16 object-cover rounded-lg border shrink-0">' +
+          '<img src="' + esc(x.product.img) + '" class="w-14 h-16 object-contain bg-white rounded-lg border shrink-0">' +
           '<div class="flex-1 min-w-0">' +
             '<p class="font-bold text-xs truncate text-rose-950">' + esc(x.product.name) + '</p>' +
             '<p class="text-xs text-emerald-700 font-bold">₹' + esc(x.product.price) + ' × ' + x.qty + ' = ₹' + sub + '</p>' +
@@ -540,7 +543,7 @@
           : '<span class="text-lg font-bold text-emerald-700">₹' + esc(p.price) + '</span>';
         return '<div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-200 flex flex-col">' +
           '<div class="relative cursor-pointer" data-detail="' + esc(p.id) + '">' +
-            '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" class="w-full h-64 object-cover bg-amber-50' + (out ? ' opacity-60' : '') + '">' +
+            '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" class="w-full h-80 object-contain bg-white p-1' + (out ? ' opacity-60' : '') + '">' +
             '<span class="absolute top-2 left-2 bg-rose-900/85 text-amber-100 text-[11px] px-2.5 py-0.5 rounded-full">' + esc(CAT_BADGE[p.category] || 'पोशाक') + '</span>' +
             (p.videoUrl ? '<span class="absolute bottom-2 left-2 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">▶ Video</span>' : '') +
             (out ? '<span class="absolute top-2 right-2 bg-stone-900/90 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">Sold Out</span>' : '') +
@@ -758,6 +761,12 @@
     updateAccountBtn();
     loadSettings();
     loadProducts();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
