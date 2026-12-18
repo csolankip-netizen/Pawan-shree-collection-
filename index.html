@@ -227,7 +227,16 @@
         <p id="det-price-row" class="text-lg font-bold text-emerald-700"></p>
         <p id="det-desc" class="text-sm text-stone-600 leading-relaxed"></p>
         <div id="det-video-wrap" class="hidden pt-1"></div>
-        <p class="text-xs text-stone-500">वजन (लगभग): <span id="det-weight"></span> kg • फ्री ऑल-इंडिया डिलीवरी • COD (₹<span class="cod-adv-val">50</span> एडवांस)</p>
+        <p class="text-xs text-stone-500">वजन (लगभग): <span id="det-weight"></span> kg • फ्री साइज़ (Free Size) • फ्री डिलीवरी • COD (₹<span class="cod-adv-val">50</span> एडवांस, सिर्फ 1 पीस)</p>
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          <span class="text-xs font-bold text-rose-950">मात्रा चुनें (Quantity):</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="det-qty-dec" class="w-8 h-8 bg-white border border-amber-300 rounded-lg font-bold text-base text-rose-950 hover:bg-amber-100">-</button>
+            <span id="det-qty-val" class="w-6 text-center font-bold text-sm text-rose-950">1</span>
+            <button type="button" id="det-qty-inc" class="w-8 h-8 bg-white border border-amber-300 rounded-lg font-bold text-base text-rose-950 hover:bg-amber-100">+</button>
+          </div>
+        </div>
+        <p id="det-qty-cod-note" class="hidden text-[11px] text-rose-700 font-semibold">ध्यान दें: 1 से ज़्यादा पीस के लिए केवल ऑनलाइन पेमेंट उपलब्ध है (COD सिर्फ 1 पीस पर)।</p>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button type="button" id="det-cart-btn" class="bg-amber-400 hover:bg-amber-500 text-rose-950 py-2.5 rounded-xl font-bold text-sm">🛒 कार्ट में जोड़ें</button>
           <button type="button" id="det-buy-btn" class="bg-rose-800 hover:bg-rose-900 text-white py-2.5 rounded-xl font-bold text-sm">अभी खरीदें</button>
@@ -303,7 +312,7 @@
 
     let activeCat = new URLSearchParams(location.search).get('category') || 'all';
     if (!CAT_LABELS[activeCat]) activeCat = 'all';
-    let allProducts = [], selectedProduct = null, checkoutItems = [], codAdvanceRs = 50, cfSdkPromise = null, authMode = 'login';
+    let allProducts = [], selectedProduct = null, detQty = 1, checkoutItems = [], codAdvanceRs = 50, cfSdkPromise = null, authMode = 'login';
     let custToken = localStorage.getItem('ps_cust_token') || '';
     let custPhone = localStorage.getItem('ps_cust_phone') || '';
     let custName = localStorage.getItem('ps_cust_name') || '';
@@ -328,12 +337,13 @@
       renderCartDrawer();
     }
 
-    function addToCart(productId) {
+    function addToCart(productId, qtyToAdd = 1) {
       const p = allProducts.find(x => x.id === productId);
       if (!p || p.inStock === false) return;
+      const addQty = Math.max(1, Math.min(20, Number(qtyToAdd) || 1));
       const existing = cart.find(c => c.productId === productId);
-      if (existing) existing.qty = Math.min(20, (existing.qty || 1) + 1);
-      else cart.push({ productId, qty: 1 });
+      if (existing) existing.qty = Math.min(20, (existing.qty || 1) + addQty);
+      else cart.push({ productId, qty: addQty });
       saveCart();
       document.getElementById('cart-drawer').classList.remove('hidden');
     }
@@ -424,13 +434,28 @@
 
     function updateCheckoutPayUI() {
       const total = checkoutItems.reduce((a, b) => a + (b.price * b.qty), 0);
-      const isCod = document.querySelector('input[name="paymentMethod"]:checked')?.value === 'COD';
+      const totalQty = checkoutItems.reduce((a, b) => a + (Number(b.qty) || 1), 0);
+      const codRadio = document.querySelector('input[name="paymentMethod"][value="COD"]');
+      const onlineRadio = document.querySelector('input[name="paymentMethod"][value="ONLINE"]');
       const noteEl = document.getElementById('cod-note-box');
       const btn = document.getElementById('pay-submit-btn');
-      if (isCod) {
+
+      if (codRadio) {
+        codRadio.disabled = totalQty > 1;
+        if (totalQty > 1 && codRadio.checked && onlineRadio) {
+          onlineRadio.checked = true;
+        }
+      }
+
+      const isCod = codRadio?.checked && totalQty === 1;
+      if (totalQty > 1) {
+        noteEl.textContent = 'नोट: COD (कैश ऑन डिलीवरी) सिर्फ 1 पीस ऑर्डर पर उपलब्ध है। अभी आपके ऑर्डर में ' + totalQty + ' पीस हैं, इसलिए केवल ऑनलाइन पेमेंट लागू होगा।';
+        noteEl.classList.remove('hidden');
+        btn.textContent = '₹' + total + ' सुरक्षित ऑनलाइन पेमेंट करें';
+      } else if (isCod) {
         const adv = Math.min(codAdvanceRs, total);
         const bal = Math.max(0, total - adv);
-        noteEl.textContent = 'COD कन्फर्म करने के लिए अभी ₹' + adv + ' ऑनलाइन पे करें। बाकी ₹' + bal + ' डिलीवरी के समय देना होगा।';
+        noteEl.textContent = 'COD कन्फर्म करने के लिए अभी ₹' + adv + ' ऑनलाइन पे करें। बाकी ₹' + bal + ' डिलीवरी के समय देना होगा। (सिर्फ 1 पीस)';
         noteEl.classList.remove('hidden');
         btn.textContent = '₹' + adv + ' एडवांस पे करें & COD कन्फर्म करें';
       } else {
@@ -606,23 +631,40 @@
         if (vHtml) { vWrap.innerHTML = '<p class="text-xs font-bold text-rose-950 mb-1">प्रोडक्ट वीडियो:</p>' + vHtml; vWrap.classList.remove('hidden'); }
         else { vWrap.innerHTML = ''; vWrap.classList.add('hidden'); }
         const out = p.inStock === false;
+        detQty = 1;
+        document.getElementById('det-qty-val').textContent = '1';
+        document.getElementById('det-qty-cod-note').classList.add('hidden');
         document.getElementById('det-buy-btn').disabled = out;
         document.getElementById('det-cart-btn').disabled = out;
         document.getElementById('detail-modal').classList.remove('hidden');
       }
     });
 
+    document.getElementById('det-qty-dec').addEventListener('click', () => {
+      if (detQty > 1) {
+        detQty -= 1;
+        document.getElementById('det-qty-val').textContent = String(detQty);
+        document.getElementById('det-qty-cod-note').classList.toggle('hidden', detQty <= 1);
+      }
+    });
+    document.getElementById('det-qty-inc').addEventListener('click', () => {
+      if (detQty < 20) {
+        detQty += 1;
+        document.getElementById('det-qty-val').textContent = String(detQty);
+        document.getElementById('det-qty-cod-note').classList.toggle('hidden', detQty <= 1);
+      }
+    });
     document.getElementById('det-cart-btn').addEventListener('click', () => {
       if (!selectedProduct || selectedProduct.inStock === false) return;
       document.getElementById('det-video-wrap').innerHTML = '';
       document.getElementById('detail-modal').classList.add('hidden');
-      addToCart(selectedProduct.id);
+      addToCart(selectedProduct.id, detQty);
     });
     document.getElementById('det-buy-btn').addEventListener('click', () => {
       if (!selectedProduct || selectedProduct.inStock === false) return;
       document.getElementById('det-video-wrap').innerHTML = '';
       document.getElementById('detail-modal').classList.add('hidden');
-      openCheckoutForItems([{ productId: selectedProduct.id, name: selectedProduct.name, price: selectedProduct.price, qty: 1 }]);
+      openCheckoutForItems([{ productId: selectedProduct.id, name: selectedProduct.name, price: selectedProduct.price, qty: detQty }]);
     });
 
     function setAuthMode(mode) {
@@ -714,6 +756,10 @@
       if (!checkoutItems.length) return;
       const btn = document.getElementById('pay-submit-btn'), msg = document.getElementById('checkout-msg');
       const body = Object.fromEntries(new FormData(e.target).entries());
+      const totalQty = checkoutItems.reduce((a, b) => a + (Number(b.qty) || 1), 0);
+      if (body.paymentMethod === 'COD' && totalQty > 1) {
+        body.paymentMethod = 'ONLINE';
+      }
       body.items = checkoutItems.map(x => ({ productId: x.productId, qty: x.qty }));
       btn.disabled = true; btn.textContent = 'प्रोसेस हो रहा है...'; msg.classList.add('hidden');
       try {
@@ -787,7 +833,9 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=14').then(reg => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
   </script>

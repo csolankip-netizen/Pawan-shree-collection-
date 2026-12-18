@@ -15,7 +15,7 @@
 
   <header class="bg-gradient-to-r from-rose-900 via-red-800 to-rose-900 text-amber-50 shadow-lg sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v13</h1>
+      <h1 class="text-lg font-bold">Pawan Shree Collection • Admin v14</h1>
       <div class="flex items-center gap-2">
         <a href="/" class="text-xs bg-amber-400 text-rose-950 font-semibold px-3 py-1.5 rounded-lg">स्टोर देखें</a>
         <button type="button" id="logout-btn" class="hidden text-xs bg-rose-700 px-3 py-1.5 rounded-lg">लॉग आउट</button>
@@ -113,6 +113,7 @@
         </div>
 
         <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm"></div>
+        <div id="prod-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t text-xs"></div>
       </div>
 
       <!-- Orders -->
@@ -141,6 +142,7 @@
           </thead>
           <tbody id="admin-orders-body" class="divide-y"></tbody>
         </table>
+        <div id="orders-pagination" class="flex flex-wrap items-center justify-between gap-2 p-3 border-t bg-amber-50/40 text-xs"></div>
       </div>
 
       <!-- Customers -->
@@ -193,6 +195,7 @@
     const CAT_BADGE = { poshak: 'पोशाक', saree: 'साड़ी', lehenga: 'लहंगा/ब्लाउज', odhni: 'ओढ़नी', suit: 'सूट/बेस' };
     let token = sessionStorage.getItem('ps_admin_token') || '';
     let orders = [], customers = [], products = [], adminCat = 'all', orderStat = 'all';
+    let prodPage = 1, prodPerPage = 10, orderPage = 1, orderPerPage = 10;
 
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
 
@@ -281,7 +284,7 @@
     });
     document.getElementById('logout-btn').addEventListener('click', logout);
     document.getElementById('refresh-btn').addEventListener('click', refresh);
-    document.getElementById('order-search').addEventListener('input', renderOrders);
+    document.getElementById('order-search').addEventListener('input', () => { orderPage = 1; renderOrders(); });
     document.getElementById('close-edit').addEventListener('click', () => document.getElementById('edit-modal').classList.add('hidden'));
 
     document.getElementById('settings-form').addEventListener('submit', async e => {
@@ -307,7 +310,7 @@
 
     document.getElementById('admin-cat-tabs').addEventListener('click', e => {
       const btn = e.target.closest('[data-acat]'); if (!btn) return;
-      adminCat = btn.getAttribute('data-acat');
+      adminCat = btn.getAttribute('data-acat'); prodPage = 1;
       document.querySelectorAll('#admin-cat-tabs [data-acat]').forEach(b => {
         b.className = b.getAttribute('data-acat') === adminCat ? 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-800 text-white' : 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-rose-950';
       });
@@ -316,7 +319,7 @@
 
     document.getElementById('order-status-tabs').addEventListener('click', e => {
       const btn = e.target.closest('[data-ostat]'); if (!btn) return;
-      orderStat = btn.getAttribute('data-ostat');
+      orderStat = btn.getAttribute('data-ostat'); orderPage = 1;
       document.querySelectorAll('#order-status-tabs [data-ostat]').forEach(b => {
         b.className = b.getAttribute('data-ostat') === orderStat ? 'px-3 py-1 rounded-full font-semibold bg-rose-800 text-white' : 'px-3 py-1 rounded-full font-semibold bg-amber-100 text-rose-950';
       });
@@ -360,8 +363,44 @@
       } catch (err) { alert(err.message); }
     }
 
+    function renderPaginationBar(containerId, totalItems, currentPage, perPage, onPageChange) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+      const safePage = Math.min(Math.max(1, currentPage), totalPages);
+      if (totalItems === 0) { el.innerHTML = ''; return; }
+      el.innerHTML = `
+        <span class="text-stone-600 font-semibold">कुल: ${totalItems} • पेज ${safePage} / ${totalPages}</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-pg="prev" class="px-2.5 py-1 rounded border bg-white font-semibold ${safePage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-amber-100'}" ${safePage <= 1 ? 'disabled' : ''}>← पिछला</button>
+          <input type="number" data-pg-input min="1" max="${totalPages}" value="${safePage}" class="w-12 text-center border rounded py-1 font-bold bg-white" title="मैनुअल पेज नंबर डालें">
+          <button type="button" data-pg="go" class="px-2 py-1 rounded bg-rose-800 text-white font-semibold hover:bg-rose-900">जाएँ</button>
+          <button type="button" data-pg="next" class="px-2.5 py-1 rounded border bg-white font-semibold ${safePage >= totalPages ? 'opacity-40 cursor-not-allowed' : 'hover:bg-amber-100'}" ${safePage >= totalPages ? 'disabled' : ''}>अगला →</button>
+          <select data-pg-size class="border rounded py-1 px-1.5 bg-white font-semibold">
+            <option value="10" ${perPage === 10 ? 'selected' : ''}>10 / पेज</option>
+            <option value="20" ${perPage === 20 ? 'selected' : ''}>20 / पेज</option>
+            <option value="50" ${perPage === 50 ? 'selected' : ''}>50 / पेज</option>
+          </select>
+        </div>
+      `;
+      el.querySelector('[data-pg="prev"]')?.addEventListener('click', () => { if (safePage > 1) onPageChange(safePage - 1, perPage); });
+      el.querySelector('[data-pg="next"]')?.addEventListener('click', () => { if (safePage < totalPages) onPageChange(safePage + 1, perPage); });
+      el.querySelector('[data-pg="go"]')?.addEventListener('click', () => {
+        const val = Number(el.querySelector('[data-pg-input]').value);
+        if (val >= 1 && val <= totalPages) onPageChange(val, perPage);
+      });
+      el.querySelector('[data-pg-size]')?.addEventListener('change', (e) => {
+        onPageChange(1, Number(e.target.value) || 10);
+      });
+    }
+
     function renderProducts() {
-      const list = adminCat === 'all' ? products : products.filter(p => (p.category || 'poshak') === adminCat);
+      const allList = adminCat === 'all' ? products : products.filter(p => (p.category || 'poshak') === adminCat);
+      const totalPages = Math.max(1, Math.ceil(allList.length / prodPerPage));
+      if (prodPage > totalPages) prodPage = totalPages;
+      const start = (prodPage - 1) * prodPerPage;
+      const list = allList.slice(start, start + prodPerPage);
+      renderPaginationBar('prod-pagination', allList.length, prodPage, prodPerPage, (p, sz) => { prodPage = p; prodPerPage = sz; renderProducts(); });
       document.getElementById('admin-products-list').innerHTML = list.map(p => {
         const out = p.inStock === false;
         return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 p-2.5 rounded-xl">' +
@@ -457,7 +496,12 @@
       if (orderStat === 'delivered') filtered = filtered.filter(o => /delivered/i.test(o.psStatusCode || ''));
       if (orderStat === 'cancelled') filtered = filtered.filter(o => /cancel/i.test(o.psStatusCode || ''));
 
-      document.getElementById('admin-orders-body').innerHTML = filtered.map(o => {
+      const totalOPages = Math.max(1, Math.ceil(filtered.length / orderPerPage));
+      if (orderPage > totalOPages) orderPage = totalOPages;
+      const oStart = (orderPage - 1) * orderPerPage;
+      const pageOrders = filtered.slice(oStart, oStart + orderPerPage);
+      renderPaginationBar('orders-pagination', filtered.length, orderPage, orderPerPage, (p, sz) => { orderPage = p; orderPerPage = sz; renderOrders(); });
+      document.getElementById('admin-orders-body').innerHTML = pageOrders.map(o => {
         const isPaid = o.paymentStatus === 'PAID' || /COD \(₹\d+ Paid\)/i.test(o.paymentStatus || '');
         const fullAddr = o.address + ', ' + o.city + ', ' + o.state + ' - ' + o.pincode;
         const waMsg = encodeURIComponent('Namaste ' + o.customerName + ', Pawan Shree Collection se aapka order ' + o.orderId + ' (' + o.productName + ') update: ' + o.paymentStatus + (o.awb ? ' | Tracking: ' + o.awb : ''));
@@ -509,7 +553,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=14').then(reg => reg.update().catch(() => {})).catch(() => {});
       });
     }
   </script>

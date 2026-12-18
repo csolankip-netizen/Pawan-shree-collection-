@@ -554,7 +554,7 @@ app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
-    service: 'Pawan Shree Collection v13.1',
+    service: 'Pawan Shree Collection v14.0',
     database: dbReady ? 'neon_postgres' : 'data_json',
     authMode: 'PHONE_PASSWORD',
     codAdvanceRs: Number(db.settings?.codAdvanceAmount) || COD_ADVANCE_RS,
@@ -817,7 +817,11 @@ app.post('/api/orders', async (req, res) => {
     let city = String(b.city || '').trim().slice(0, 60);
     let state = String(b.state || '').trim().slice(0, 60);
     const pincode = String(b.pincode || '').replace(/\D/g, '');
-    const paymentMethod = String(b.paymentMethod || 'ONLINE').trim().toUpperCase() === 'COD' ? 'COD' : 'ONLINE';
+    const totalQty = cartItems.reduce((sum, x) => sum + x.qty, 0);
+    let paymentMethod = String(b.paymentMethod || 'ONLINE').trim().toUpperCase() === 'COD' ? 'COD' : 'ONLINE';
+    if (paymentMethod === 'COD' && totalQty > 1) {
+      return res.status(400).json({ success: false, message: 'COD (कैश ऑन डिलीवरी) केवल 1 पीस के ऑर्डर पर उपलब्ध है। 1 से ज़्यादा पीस के लिए कृपया ऑनलाइन पेमेंट चुनें।' });
+    }
 
     if (name.length < 2) return res.status(400).json({ success: false, message: 'कृपया पूरा नाम भरें।' });
     if (!PH_RE.test(phone)) return res.status(400).json({ success: false, message: 'सही 10 अंकों का मोबाइल नंबर भरें।' });
@@ -1000,7 +1004,10 @@ const PWA_FILES = ['manifest.json', 'admin-manifest.json', 'sw.js', 'icon-192.pn
 PWA_FILES.forEach(fn => {
   app.get('/' + fn, (req, res) => {
     const f = findHtml(fn);
-    if (f) return res.sendFile(f);
+    if (f) {
+      if (fn === 'sw.js' || fn.endsWith('.json')) res.set('Cache-Control', 'no-store');
+      return res.sendFile(f);
+    }
     return res.status(404).end();
   });
 });
@@ -1010,5 +1017,5 @@ app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'A
 app.get('*', (req, res) => sendHtml(res, 'index.html', 'index.html not found.'));
 
 app.listen(PORT, () => {
-  console.log(`Pawan Shree Collection v13.1 running on port ${PORT}`);
+  console.log(`Pawan Shree Collection v14.0 running on port ${PORT}`);
 });
